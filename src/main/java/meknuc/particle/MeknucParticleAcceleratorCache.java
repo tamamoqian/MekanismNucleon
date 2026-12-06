@@ -3,9 +3,11 @@ package meknuc.particle;
 import mekanism.common.lib.multiblock.MultiblockCache;
 import mekanism.common.lib.multiblock.MultiblockCache.RejectContents;
 import mekanism.common.util.NBTUtils;
+import meknuc.Meknuc;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * 粒子加速器的多方块缓存：除默认的能量 / 化学品 / 物品外，
@@ -13,7 +15,20 @@ import net.minecraft.nbt.CompoundTag;
  */
 public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucParticleAcceleratorMultiblockData> {
 
-    private int activeRecipe = -1;
+    private static final String[] LEGACY_RECIPE_IDS = {
+          "uranium_233_to_uranium_235",
+          "uranium_238_to_plutonium_239",
+          "enriched_carbon_to_diamond",
+          "plutonium_239_to_americium_241",
+          "lead_to_polonium_210",
+          "thorium_to_ruthenium",
+          "tin_to_iron",
+          "polonium_to_antimatter_pellet",
+          "hydrogen_to_hot_proton_plasma",
+          "uranium_238_to_hot_neutron_plasma"
+    };
+
+    private String activeRecipe = "";
     private int mode = MeknucParticleAcceleratorRecipes.MODE_ACCELERATION;
     private int progressTicks;
     private int recipeDuration;
@@ -24,7 +39,7 @@ public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucPartic
     public void merge(MultiblockCache<MeknucParticleAcceleratorMultiblockData> mergeCache, RejectContents rejectContents) {
         super.merge(mergeCache, rejectContents);
         MeknucParticleAcceleratorCache other = (MeknucParticleAcceleratorCache) mergeCache;
-        if (activeRecipe < 0) {
+        if (activeRecipe.isEmpty()) {
             activeRecipe = other.activeRecipe;
         }
         if (mode == MeknucParticleAcceleratorRecipes.MODE_ACCELERATION) {
@@ -47,7 +62,8 @@ public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucPartic
             getInventorySlots(null).clear();
         }
         super.apply(provider, data);
-        data.restoreState(activeRecipe, progressTicks, recipeDuration, activeEnergyPerTick, status, mode);
+        data.restoreState(activeRecipe.isEmpty() ? null : ResourceLocation.tryParse(activeRecipe),
+              progressTicks, recipeDuration, activeEnergyPerTick, status, mode);
     }
 
     @Override
@@ -59,7 +75,7 @@ public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucPartic
             getInventorySlots(null).clear();
         }
         super.sync(data);
-        activeRecipe = data.getActiveRecipeIndex();
+        activeRecipe = data.getActiveRecipeId() == null ? "" : data.getActiveRecipeId().toString();
         mode = data.getMode();
         progressTicks = data.getProgressTicks();
         recipeDuration = data.getRecipeDuration();
@@ -70,8 +86,15 @@ public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucPartic
     @Override
     public void load(Provider provider, CompoundTag nbtTags) {
         super.load(provider, nbtTags);
-        NBTUtils.setIntIfPresent(nbtTags, "active_recipe", value -> activeRecipe = value);
-        NBTUtils.setIntIfPresent(nbtTags, "selected_recipe", value -> activeRecipe = value);
+        if (nbtTags.contains("active_recipe_id")) {
+            activeRecipe = nbtTags.getString("active_recipe_id");
+        } else {
+            int legacyIndex = nbtTags.contains("active_recipe")
+                  ? nbtTags.getInt("active_recipe") : nbtTags.getInt("selected_recipe");
+            if (legacyIndex >= 0 && legacyIndex < LEGACY_RECIPE_IDS.length) {
+                activeRecipe = Meknuc.MOD_ID + ":particle_accelerator/" + LEGACY_RECIPE_IDS[legacyIndex];
+            }
+        }
         NBTUtils.setIntIfPresent(nbtTags, "mode", value -> mode = value);
         NBTUtils.setIntIfPresent(nbtTags, "progress_ticks", value -> progressTicks = value);
         NBTUtils.setIntIfPresent(nbtTags, "recipe_duration", value -> recipeDuration = value);
@@ -82,7 +105,7 @@ public class MeknucParticleAcceleratorCache extends MultiblockCache<MeknucPartic
     @Override
     public void save(Provider provider, CompoundTag nbtTags) {
         super.save(provider, nbtTags);
-        nbtTags.putInt("active_recipe", activeRecipe);
+        nbtTags.putString("active_recipe_id", activeRecipe);
         nbtTags.putInt("mode", mode);
         nbtTags.putInt("progress_ticks", progressTicks);
         nbtTags.putInt("recipe_duration", recipeDuration);

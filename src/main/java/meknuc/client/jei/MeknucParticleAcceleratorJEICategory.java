@@ -1,25 +1,22 @@
 package meknuc.client.jei;
 
-import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
+import mekanism.api.chemical.ChemicalStack;
 import mekanism.client.recipe_viewer.jei.MekanismJEI;
 import meknuc.Meknuc;
 import meknuc.particle.MeknucParticleAcceleratorLang;
+import meknuc.particle.MeknucParticleAcceleratorRecipe;
 import meknuc.particle.MeknucParticleAcceleratorRecipes;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
-import mezz.jei.api.helpers.ICodecHelper;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.resources.ResourceLocation;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * JEI：粒子加速器配方。
@@ -27,10 +24,10 @@ import org.jetbrains.annotations.Nullable;
  * 左侧是靶材与 1~2 种等离子体，右侧是成品（物品或等离子体）；
  * 分类图标使用桌面 JEI 图标文件夹里的“粒子加速器图标”。
  */
-public class MeknucParticleAcceleratorJEICategory extends AbstractRecipeCategory<MeknucParticleAcceleratorRecipes.Recipe> {
+public class MeknucParticleAcceleratorJEICategory extends AbstractRecipeCategory<MeknucParticleAcceleratorRecipe> {
 
-    public static final RecipeType<MeknucParticleAcceleratorRecipes.Recipe> RECIPE_TYPE = RecipeType.create(
-          Meknuc.MOD_ID, "particle_accelerator", MeknucParticleAcceleratorRecipes.Recipe.class);
+    public static final RecipeType<MeknucParticleAcceleratorRecipe> RECIPE_TYPE = RecipeType.create(
+          Meknuc.MOD_ID, "particle_accelerator", MeknucParticleAcceleratorRecipe.class);
 
     private static final int ITEM_INPUT_X = 8;
     private static final int ITEM_INPUT_Y = 8;
@@ -49,18 +46,15 @@ public class MeknucParticleAcceleratorJEICategory extends AbstractRecipeCategory
     }
 
     @Override
-    public void setRecipe(IRecipeLayoutBuilder builder, MeknucParticleAcceleratorRecipes.Recipe recipe,
-          IFocusGroup focusGroup) {
+    public void setRecipe(IRecipeLayoutBuilder builder, MeknucParticleAcceleratorRecipe recipe, IFocusGroup focusGroup) {
         if (recipe.hasItemInput()) {
             builder.addSlot(RecipeIngredientRole.INPUT, ITEM_INPUT_X, ITEM_INPUT_Y)
                   .addItemStack(recipe.inputDisplay());
         }
-        List<MeknucParticleAcceleratorRecipes.ChemicalInput> inputs = recipe.chemicalInputs();
-        int chemicalInputIndex = 0;
+        List<ChemicalStack> inputs = recipe.chemicalInputs();
         for (int i = 0; i < inputs.size(); i++) {
-            builder.addSlot(RecipeIngredientRole.INPUT, CHEMICAL_INPUT_X, CHEMICAL_INPUT_Y + chemicalInputIndex * CHEMICAL_ROW)
-                  .addIngredient(MekanismJEI.TYPE_CHEMICAL, inputs.get(i).stack());
-            chemicalInputIndex++;
+            builder.addSlot(RecipeIngredientRole.INPUT, CHEMICAL_INPUT_X, CHEMICAL_INPUT_Y + i * CHEMICAL_ROW)
+                  .addIngredient(MekanismJEI.TYPE_CHEMICAL, inputs.get(i));
         }
         if (recipe.hasChemicalOutput()) {
             builder.addSlot(RecipeIngredientRole.OUTPUT, OUTPUT_X, OUTPUT_Y)
@@ -72,7 +66,7 @@ public class MeknucParticleAcceleratorJEICategory extends AbstractRecipeCategory
     }
 
     @Override
-    public void createRecipeExtras(IRecipeExtrasBuilder builder, MeknucParticleAcceleratorRecipes.Recipe recipe,
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, MeknucParticleAcceleratorRecipe recipe,
           IFocusGroup focusGroup) {
         builder.addRecipeArrowWidget().setPosition(ARROW_X, ARROW_Y);
         List<FormattedText> lines = new ArrayList<>();
@@ -87,19 +81,6 @@ public class MeknucParticleAcceleratorJEICategory extends AbstractRecipeCategory
         return mode == MeknucParticleAcceleratorRecipes.MODE_COLLECTION
               ? MeknucParticleAcceleratorLang.GUI_MODE_COLLECTION.translate().getString()
               : MeknucParticleAcceleratorLang.GUI_MODE_ACCELERATION.translate().getString();
-    }
-
-    @Nullable
-    @Override
-    public ResourceLocation getRegistryName(MeknucParticleAcceleratorRecipes.Recipe recipe) {
-        return recipe.id();
-    }
-
-    @Nullable
-    @Override
-    public Codec<MeknucParticleAcceleratorRecipes.Recipe> getCodec(ICodecHelper codecHelper,
-          IRecipeManager recipeManager) {
-        return null;
     }
 
     private static String formatTime(int ticks) {

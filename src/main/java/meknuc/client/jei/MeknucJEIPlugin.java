@@ -4,6 +4,8 @@ import java.util.List;
 
 import meknuc.Meknuc;
 import meknuc.particle.MeknucParticleAcceleratorBlocks;
+import meknuc.particle.MeknucParticleAcceleratorRecipe;
+import meknuc.particle.MeknucParticleAcceleratorRecipes;
 import meknuc.items.MeknucItemFuelRodBase;
 import meknuc.items.MeknucRodType;
 import meknuc.reactor.MeknucPwrBlocks;
@@ -14,8 +16,10 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
 
 @JeiPlugin
 public class MeknucJEIPlugin implements IModPlugin {
@@ -49,8 +53,18 @@ public class MeknucJEIPlugin implements IModPlugin {
         registration.addRecipes(MeknucPwrCoolantCategory.RECIPE_TYPE, MeknucPwrCoolantCategory.recipes());
         registration.addRecipes(MeknucSpentFuelPoolCoolingCategory.RECIPE_TYPE,
               MeknucSpentFuelPoolCoolingCategory.recipes());
-        registration.addRecipes(MeknucParticleAcceleratorJEICategory.RECIPE_TYPE,
-              meknuc.particle.MeknucParticleAcceleratorRecipes.recipes());
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null) {
+            List<MeknucParticleAcceleratorRecipe> acceleratorRecipes = minecraft.level.getRecipeManager()
+                  .getAllRecipesFor(MeknucParticleAcceleratorRecipes.RECIPE_TYPE.get())
+                  .stream().map(RecipeHolder::value).toList();
+            if (acceleratorRecipes.isEmpty()) {
+                Meknuc.LOGGER.warn("No meknuc:particle_accelerator recipes were found, JEI will not show any particle accelerator recipes");
+            } else {
+                Meknuc.LOGGER.info("Registering {} particle accelerator recipes with JEI", acceleratorRecipes.size());
+                registration.addRecipes(MeknucParticleAcceleratorJEICategory.RECIPE_TYPE, acceleratorRecipes);
+            }
+        }
     }
 
     @Override

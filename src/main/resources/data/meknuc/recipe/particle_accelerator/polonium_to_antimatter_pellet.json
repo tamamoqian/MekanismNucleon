@@ -1,0 +1,24 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "acceleration",
+  "input": {
+    "id": "meknuc:polonium_210_dust",
+    "count": 100
+  },
+  "chemical_inputs": [
+    {
+      "id": "meknuc:hot_proton_plasma",
+      "amount": 10000
+    },
+    {
+      "id": "meknuc:hot_neutron_plasma",
+      "amount": 10000
+    }
+  ],
+  "output": {
+    "id": "mekanism:pellet_antimatter",
+    "count": 1
+  },
+  "duration": 4800,
+  "energy_per_tick": 200000000
+}

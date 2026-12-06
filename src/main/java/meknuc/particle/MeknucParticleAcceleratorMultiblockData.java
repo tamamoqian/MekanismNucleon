@@ -2,9 +2,9 @@ package meknuc.particle;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.function.BiPredicate;
 import java.util.function.LongSupplier;
 import java.util.function.Predicate;
@@ -28,12 +28,14 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.MekanismUtils;
 import meknuc.chemicals.MeknucChemicals;
 import meknuc.particle.MeknucParticleAcceleratorBlockTypes.Mode;
-import meknuc.particle.MeknucParticleAcceleratorRecipes.Recipe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 大型环形粒子加速器的多方块数据。
@@ -66,7 +68,7 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     /** 结构完整性抽查点（钢质机壳 / 靶件框架），只有这些方块消失时才重新校验结构。 */
     private final List<BlockPos> monitoredPositions = new ArrayList<>();
     private final List<Block> monitoredBlocks = new ArrayList<>();
-    private final Map<DeferredChemical<Chemical>, IChemicalTank> tanksByChemical = new HashMap<>();
+    private final Set<Item> acceptedTargets = new HashSet<>();
     private final MeknucParticleAcceleratorProcessor processor;
 
     private final IInventorySlot targetInputSlot;
@@ -78,9 +80,24 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     @ContainerSync(getter = "getMode", setter = "setModeValue")
     private int mode = MeknucParticleAcceleratorRecipes.MODE_ACCELERATION;
 
-    /** 自动检测到的配方下标；-1 表示当前没有候选配方。 */
-    @ContainerSync(getter = "getActiveRecipeIndex", setter = "setActiveRecipeIndex")
-    private int activeRecipeIndex = -1;
+    /** 当前运行 / 候选配方的 ID；-1 逻辑改为 null 表示没有候选配方。 */
+    @Nullable
+    private ResourceLocation activeRecipeId;
+
+    @ContainerSync(getter = "hasActiveRecipe", setter = "setHasActiveRecipe")
+    private boolean hasActiveRecipe;
+
+    @ContainerSync(getter = "getActiveInputDisplay", setter = "setActiveInputDisplay")
+    private ItemStack activeInputDisplay = ItemStack.EMPTY;
+
+    @ContainerSync(getter = "getActiveOutputDisplay", setter = "setActiveOutputDisplay")
+    private ItemStack activeOutputDisplay = ItemStack.EMPTY;
+
+    @ContainerSync(getter = "getActiveChemicalInputDisplay", setter = "setActiveChemicalInputDisplay")
+    private ChemicalStack activeChemicalInputDisplay = ChemicalStack.EMPTY;
+
+    @ContainerSync(getter = "getActiveChemicalOutputDisplay", setter = "setActiveChemicalOutputDisplay")
+    private ChemicalStack activeChemicalOutputDisplay = ChemicalStack.EMPTY;
 
     @ContainerSync(getter = "getProgressTicks", setter = "setProgressTicks")
     private int progressTicks;
@@ -126,7 +143,7 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
         displayTanks = List.of(hydrogenTank, hotProtonTank, hotNeutronTank);
 
         targetInputSlot = new TargetSlot(MeknucParticleAcceleratorConstants.SLOT_LIMIT, ConstantPredicates.alwaysTrueBi(),
-              ConstantPredicates.alwaysTrueBi(), MeknucParticleAcceleratorRecipes::isTargetInput, this, 146, 112);
+              ConstantPredicates.alwaysTrueBi(), stack -> acceptedTargets.contains(stack.getItem()), this, 146, 112);
         targetOutputSlot = new TargetSlot(MeknucParticleAcceleratorConstants.SLOT_LIMIT, ConstantPredicates.alwaysTrueBi(),
               ConstantPredicates.internalOnly(), ConstantPredicates.alwaysTrue(), this, 168, 112);
         inventorySlots.add(targetInputSlot);
@@ -134,14 +151,19 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     }
 
     private IChemicalTank createTank(DeferredChemical<Chemical> chemical, long capacity) {
-        IChemicalTank tank = VariableCapacityChemicalTank.create(this, () -> capacity,
+        return VariableCapacityChemicalTank.create(this, () -> capacity,
               stack -> stack.is(chemical.get()), this);
-        tanksByChemical.put(chemical, tank);
-        return tank;
     }
 
-    IChemicalTank tankFor(DeferredChemical<Chemical> chemical) {
-        return tanksByChemical.get(chemical);
+    IChemicalTank tankFor(Chemical chemical) {
+        if (chemical == MekanismChemicals.HYDROGEN.get()) {
+            return hydrogenTank;
+        } else if (chemical == MeknucChemicals.HOT_PROTON_PLASMA.get()) {
+            return hotProtonTank;
+        } else if (chemical == MeknucChemicals.HOT_NEUTRON_PLASMA.get()) {
+            return hotNeutronTank;
+        }
+        return null;
     }
 
     void markChanged() {
@@ -151,15 +173,28 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     @Override
     public boolean tick(Level world) {
         boolean needsPacket = super.tick(world);
-        if (isFormed() && !isRemote()) {
-            processor.tick();
-            syncDisplay();
-            if (world.getGameTime() % RECHECK_INTERVAL == 0 && !integrityIntact(world)) {
-                // 只在抽查点真的被破坏时才整环复检，避免正常运行时重置多方块数据、关闭 GUI
-                recheckStructure = true;
+        if (!isRemote()) {
+            refreshAcceptedTargets(world);
+            if (isFormed()) {
+                processor.tick(world);
+                syncDisplay();
+                if (world.getGameTime() % RECHECK_INTERVAL == 0 && !integrityIntact(world)) {
+                    // 只在抽查点真的被破坏时才整环复检，避免正常运行时重置多方块数据、关闭 GUI
+                    recheckStructure = true;
+                }
             }
         }
         return needsPacket;
+    }
+
+    private void refreshAcceptedTargets(Level world) {
+        acceptedTargets.clear();
+        for (var holder : MeknucParticleAcceleratorRecipes.getRecipes(world)) {
+            MeknucParticleAcceleratorRecipe recipe = holder.value();
+            if (recipe.hasItemInput()) {
+                acceptedTargets.add(recipe.input().getItem());
+            }
+        }
     }
 
     private void syncDisplay() {
@@ -197,7 +232,7 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
             return true;
         }
         processor.resetProgress();
-        activeRecipeIndex = -1;
+        clearActiveRecipe();
         status = MeknucParticleAcceleratorConstants.STATUS_IDLE;
         markDirty();
         // 等服务端 tick 下一 tick 再按新模式的配方重新自动检测
@@ -251,7 +286,7 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     }
 
     /** 速度升级：缩短配方所需 tick（与其他 Mekanism 机器一致）。 */
-    int scaledDuration(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    int scaledDuration(MeknucParticleAcceleratorRecipe recipe) {
         if (upgradeTile == null) {
             return recipe.durationTicks();
         }
@@ -259,17 +294,11 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
     }
 
     /** 速度 / 能量升级：每 tick 能耗；速度提升会按平方关系抬高维持功率。 */
-    long scaledEnergyPerTick(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    long scaledEnergyPerTick(MeknucParticleAcceleratorRecipe recipe) {
         if (upgradeTile == null) {
             return recipe.energyPerTick();
         }
         return MekanismUtils.getEnergyPerTick(upgradeTile, recipe.energyPerTick());
-    }
-
-    /** 当前自动检测到的配方（可能是正在运行的，也可能是缺材料的那一条）。 */
-    public MeknucParticleAcceleratorRecipes.Recipe getActiveRecipe() {
-        List<MeknucParticleAcceleratorRecipes.Recipe> recipes = MeknucParticleAcceleratorRecipes.recipes();
-        return activeRecipeIndex < 0 || activeRecipeIndex >= recipes.size() ? null : recipes.get(activeRecipeIndex);
     }
 
     public boolean isRunning() {
@@ -331,12 +360,109 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
         this.mode = mode;
     }
 
-    public int getActiveRecipeIndex() {
-        return activeRecipeIndex;
+    public void setActiveRecipe(ResourceLocation id, MeknucParticleAcceleratorRecipe recipe) {
+        activeRecipeId = id;
+        hasActiveRecipe = true;
+        activeInputDisplay = recipe.input().copy();
+        activeOutputDisplay = recipe.output().copy();
+        activeChemicalInputDisplay = recipe.chemicalInputs().isEmpty()
+              ? ChemicalStack.EMPTY : recipe.chemicalInputs().get(0).copy();
+        activeChemicalOutputDisplay = recipe.chemicalOutput().copy();
     }
 
-    public void setActiveRecipeIndex(int activeRecipeIndex) {
-        this.activeRecipeIndex = activeRecipeIndex;
+    public void clearActiveRecipe() {
+        activeRecipeId = null;
+        hasActiveRecipe = false;
+        activeInputDisplay = ItemStack.EMPTY;
+        activeOutputDisplay = ItemStack.EMPTY;
+        activeChemicalInputDisplay = ChemicalStack.EMPTY;
+        activeChemicalOutputDisplay = ChemicalStack.EMPTY;
+    }
+
+    @Nullable
+    public ResourceLocation getActiveRecipeId() {
+        return activeRecipeId;
+    }
+
+    public void setActiveRecipeId(@Nullable ResourceLocation activeRecipeId) {
+        this.activeRecipeId = activeRecipeId;
+    }
+
+    public boolean hasActiveRecipe() {
+        return hasActiveRecipe;
+    }
+
+    public void setHasActiveRecipe(boolean hasActiveRecipe) {
+        this.hasActiveRecipe = hasActiveRecipe;
+    }
+
+    public ItemStack getActiveInputDisplay() {
+        return activeInputDisplay;
+    }
+
+    public void setActiveInputDisplay(ItemStack activeInputDisplay) {
+        this.activeInputDisplay = activeInputDisplay;
+    }
+
+    public ItemStack getActiveOutputDisplay() {
+        return activeOutputDisplay;
+    }
+
+    public void setActiveOutputDisplay(ItemStack activeOutputDisplay) {
+        this.activeOutputDisplay = activeOutputDisplay;
+    }
+
+    public ChemicalStack getActiveChemicalInputDisplay() {
+        return activeChemicalInputDisplay;
+    }
+
+    public void setActiveChemicalInputDisplay(ChemicalStack activeChemicalInputDisplay) {
+        this.activeChemicalInputDisplay = activeChemicalInputDisplay;
+    }
+
+    public ChemicalStack getActiveChemicalOutputDisplay() {
+        return activeChemicalOutputDisplay;
+    }
+
+    public void setActiveChemicalOutputDisplay(ChemicalStack activeChemicalOutputDisplay) {
+        this.activeChemicalOutputDisplay = activeChemicalOutputDisplay;
+    }
+
+    public String getActiveInputShort() {
+        if (!activeInputDisplay.isEmpty()) {
+            return activeInputDisplay.getHoverName().getString();
+        }
+        if (!activeChemicalInputDisplay.isEmpty()) {
+            return activeChemicalInputDisplay.getChemical().getTextComponent().getString();
+        }
+        return "-";
+    }
+
+    public String getActiveOutputShort() {
+        if (!activeChemicalOutputDisplay.isEmpty()) {
+            return activeChemicalOutputDisplay.getChemical().getTextComponent().getString();
+        }
+        if (!activeOutputDisplay.isEmpty()) {
+            return activeOutputDisplay.getHoverName().getString();
+        }
+        return "-";
+    }
+
+    public String getActiveInputName() {
+        return activeInputDisplay.isEmpty() ? "-" : activeInputDisplay.getHoverName().getString();
+    }
+
+    public int getActiveInputCount() {
+        return activeInputDisplay.getCount();
+    }
+
+    public String getActiveChemicalInputName() {
+        return activeChemicalInputDisplay.isEmpty()
+              ? "-" : activeChemicalInputDisplay.getChemical().getTextComponent().getString();
+    }
+
+    public long getActiveChemicalInputAmount() {
+        return activeChemicalInputDisplay.getAmount();
     }
 
     public int getProgressTicks() {
@@ -387,9 +513,9 @@ public class MeknucParticleAcceleratorMultiblockData extends MultiblockData {
         this.targetOutputStack = targetOutputStack;
     }
 
-    public void restoreState(int activeRecipeIndex, int progressTicks, int recipeDuration, double activeEnergyPerTick,
-          int status, int mode) {
-        this.activeRecipeIndex = activeRecipeIndex;
+    public void restoreState(@Nullable ResourceLocation activeRecipeId, int progressTicks, int recipeDuration,
+          double activeEnergyPerTick, int status, int mode) {
+        this.activeRecipeId = activeRecipeId;
         this.progressTicks = progressTicks;
         this.recipeDuration = recipeDuration;
         this.activeEnergyPerTick = activeEnergyPerTick;

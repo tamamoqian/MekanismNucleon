@@ -183,10 +183,9 @@ public class MeknucParticleAcceleratorGui extends GuiMekanismTile<TileEntityPart
 
     private List<Component> infoLines() {
         MeknucParticleAcceleratorMultiblockData multiblock = multiblock();
-        MeknucParticleAcceleratorRecipes.Recipe recipe = multiblock.getActiveRecipe();
-        String recipeLine = recipe == null
-              ? MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate().getString()
-              : recipe.inputShort() + " → " + recipe.outputShort();
+        String recipeLine = multiblock.hasActiveRecipe()
+              ? multiblock.getActiveInputShort() + " → " + multiblock.getActiveOutputShort()
+              : MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate().getString();
         // 服务端写入的实时功率已经包含速度 / 能量升级的缩放
         double rate = multiblock.getActiveEnergyPerTick();
         return List.of(
@@ -199,25 +198,23 @@ public class MeknucParticleAcceleratorGui extends GuiMekanismTile<TileEntityPart
     }
 
     private Component statusText(MeknucParticleAcceleratorMultiblockData multiblock) {
-        MeknucParticleAcceleratorRecipes.Recipe recipe = multiblock.getActiveRecipe();
         return switch (multiblock.getStatus()) {
             case MeknucParticleAcceleratorConstants.STATUS_RUNNING ->
                   MeknucParticleAcceleratorLang.GUI_STATE_RUNNING.translate(EnumColor.BRIGHT_GREEN);
-            case MeknucParticleAcceleratorConstants.STATUS_MISSING_ITEM -> recipe == null
-                  ? MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY)
-                  : MeknucParticleAcceleratorLang.GUI_STATE_MISSING_ITEM.translate(EnumColor.RED,
-                        recipe.inputName(), recipe.inputCount());
-            case MeknucParticleAcceleratorConstants.STATUS_MISSING_CHEMICAL -> recipe == null
-                  ? MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY)
-                  : MeknucParticleAcceleratorLang.GUI_STATE_MISSING_CHEMICAL.translate(EnumColor.RED,
-                        recipe.chemicalInputs().isEmpty() ? "-" : recipe.chemicalInputs().get(0).name(),
-                        recipe.chemicalInputs().isEmpty() ? 0L : recipe.chemicalInputs().get(0).amount());
+            case MeknucParticleAcceleratorConstants.STATUS_MISSING_ITEM -> multiblock.hasActiveRecipe()
+                  ? MeknucParticleAcceleratorLang.GUI_STATE_MISSING_ITEM.translate(EnumColor.RED,
+                        multiblock.getActiveInputName(), multiblock.getActiveInputCount())
+                  : MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY);
+            case MeknucParticleAcceleratorConstants.STATUS_MISSING_CHEMICAL -> multiblock.hasActiveRecipe()
+                  ? MeknucParticleAcceleratorLang.GUI_STATE_MISSING_CHEMICAL.translate(EnumColor.RED,
+                        multiblock.getActiveChemicalInputName(), multiblock.getActiveChemicalInputAmount())
+                  : MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY);
             case MeknucParticleAcceleratorConstants.STATUS_OUTPUT_FULL ->
                   MeknucParticleAcceleratorLang.GUI_STATE_OUTPUT_FULL.translate(EnumColor.RED);
-            case MeknucParticleAcceleratorConstants.STATUS_NO_ENERGY -> recipe == null
-                  ? MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY)
-                  : MeknucParticleAcceleratorLang.GUI_STATE_NO_ENERGY.translate(EnumColor.RED,
-                        formatEnergy(multiblock.getActiveEnergyPerTick()));
+            case MeknucParticleAcceleratorConstants.STATUS_NO_ENERGY -> multiblock.hasActiveRecipe()
+                  ? MeknucParticleAcceleratorLang.GUI_STATE_NO_ENERGY.translate(EnumColor.RED,
+                        formatEnergy(multiblock.getActiveEnergyPerTick()))
+                  : MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY);
             case MeknucParticleAcceleratorConstants.STATUS_NO_RECIPE ->
                   MeknucParticleAcceleratorLang.GUI_STATE_NO_RECIPE.translate(EnumColor.GRAY);
             default -> MeknucParticleAcceleratorLang.GUI_STATE_IDLE.translate(EnumColor.GRAY);

@@ -1,0 +1,14 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "acceleration",
+  "input": {
+    "id": "mekanism:enriched_carbon",
+    "count": 1
+  },
+  "output": {
+    "id": "mekanism:dust_diamond",
+    "count": 1
+  },
+  "duration": 20,
+  "energy_per_tick": 10000000
+}

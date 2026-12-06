@@ -1,0 +1,20 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "acceleration",
+  "input": {
+    "id": "mekanism:dust_tin",
+    "count": 1
+  },
+  "chemical_inputs": [
+    {
+      "id": "meknuc:hot_proton_plasma",
+      "amount": 1000
+    }
+  ],
+  "output": {
+    "id": "mekanism:dust_iron",
+    "count": 2
+  },
+  "duration": 1,
+  "energy_per_tick": 10000000
+}

@@ -3,11 +3,13 @@ package meknuc.particle;
 import java.util.List;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
-import mekanism.api.chemical.Chemical;
+import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
-import mekanism.common.registration.impl.DeferredChemical;
-import meknuc.particle.MeknucParticleAcceleratorRecipes.ChemicalInput;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 
 final class MeknucParticleAcceleratorProcessor {
 
@@ -17,16 +19,19 @@ final class MeknucParticleAcceleratorProcessor {
         this.data = data;
     }
 
-    void tick() {
-        List<MeknucParticleAcceleratorRecipes.Recipe> recipes = MeknucParticleAcceleratorRecipes.recipes();
+    void tick(Level world) {
+        List<RecipeHolder<MeknucParticleAcceleratorRecipe>> recipes = MeknucParticleAcceleratorRecipes.getRecipes(world);
+        int mode = data.getMode();
         if (data.getProgressTicks() > 0) {
-            MeknucParticleAcceleratorRecipes.Recipe recipe = recipeAt(recipes, data.getActiveRecipeIndex());
-            if (recipe == null) {
+            RecipeHolder<MeknucParticleAcceleratorRecipe> holder = findActive(recipes, data.getActiveRecipeId(), mode);
+            if (holder == null) {
                 resetProgress();
-                data.setActiveRecipeIndex(-1);
+                data.clearActiveRecipe();
                 data.setStatus(MeknucParticleAcceleratorConstants.STATUS_IDLE);
                 return;
             }
+            MeknucParticleAcceleratorRecipe recipe = holder.value();
+            data.setActiveRecipe(holder.id(), recipe);
             data.setRecipeDuration(scaledDuration(recipe));
             data.setActiveEnergyPerTick(scaledEnergyPerTick(recipe));
             if (!consumeEnergy(recipe)) {
@@ -42,24 +47,24 @@ final class MeknucParticleAcceleratorProcessor {
             return;
         }
 
-        int index = findStartableRecipe(recipes);
-        if (index < 0) {
-            reportBlockedRecipe(recipes);
+        RecipeHolder<MeknucParticleAcceleratorRecipe> holder = findStartableRecipe(recipes, mode);
+        if (holder == null) {
+            reportBlockedRecipe(recipes, mode);
             return;
         }
 
-        MeknucParticleAcceleratorRecipes.Recipe recipe = recipes.get(index);
-        data.setActiveRecipeIndex(index);
+        MeknucParticleAcceleratorRecipe recipe = holder.value();
+        data.setActiveRecipe(holder.id(), recipe);
         data.setRecipeDuration(scaledDuration(recipe));
         data.setActiveEnergyPerTick(scaledEnergyPerTick(recipe));
 
         if (recipe.hasItemInput()) {
             data.getTargetInputSlot().extractItem(recipe.inputCount(), Action.EXECUTE, AutomationType.INTERNAL);
         }
-        for (ChemicalInput chemicalInput : recipe.chemicalInputs()) {
-            IChemicalTank tank = data.tankFor(chemicalInput.chemical());
+        for (ChemicalStack chemicalInput : recipe.chemicalInputs()) {
+            IChemicalTank tank = data.tankFor(chemicalInput.getChemical());
             if (tank != null) {
-                tank.extract(chemicalInput.amount(), Action.EXECUTE, AutomationType.INTERNAL);
+                tank.extract(chemicalInput.getAmount(), Action.EXECUTE, AutomationType.INTERNAL);
             }
         }
         if (!consumeEnergy(recipe)) {
@@ -74,72 +79,80 @@ final class MeknucParticleAcceleratorProcessor {
         data.markChanged();
     }
 
-    private MeknucParticleAcceleratorRecipes.Recipe recipeAt(
-          List<MeknucParticleAcceleratorRecipes.Recipe> recipes, int index) {
-        if (index < 0 || index >= recipes.size()) {
+    @Nullable
+    private RecipeHolder<MeknucParticleAcceleratorRecipe> findActive(
+          List<RecipeHolder<MeknucParticleAcceleratorRecipe>> recipes, @Nullable ResourceLocation id, int mode) {
+        if (id == null) {
             return null;
         }
-        return recipes.get(index);
-    }
-
-    private int findStartableRecipe(List<MeknucParticleAcceleratorRecipes.Recipe> recipes) {
-        for (int i = 0; i < recipes.size(); i++) {
-            MeknucParticleAcceleratorRecipes.Recipe recipe = recipes.get(i);
-            if (recipe.hasItemInput() && isStartable(recipes, i)) {
-                return i;
+        for (RecipeHolder<MeknucParticleAcceleratorRecipe> holder : recipes) {
+            if (holder.id().equals(id) && holder.value().mode() == mode) {
+                return holder;
             }
         }
-        if (isStartable(recipes, data.getActiveRecipeIndex())) {
-            return data.getActiveRecipeIndex();
-        }
-        for (int i = 0; i < recipes.size(); i++) {
-            if (isStartable(recipes, i)) {
-                return i;
+        return null;
+    }
+
+    @Nullable
+    private RecipeHolder<MeknucParticleAcceleratorRecipe> findStartableRecipe(
+          List<RecipeHolder<MeknucParticleAcceleratorRecipe>> recipes, int mode) {
+        for (RecipeHolder<MeknucParticleAcceleratorRecipe> holder : recipes) {
+            MeknucParticleAcceleratorRecipe recipe = holder.value();
+            if (recipe.mode() == mode && recipe.hasItemInput() && isStartable(recipe)) {
+                return holder;
             }
         }
-        return -1;
+        RecipeHolder<MeknucParticleAcceleratorRecipe> active = findActive(recipes, data.getActiveRecipeId(), mode);
+        if (active != null && isStartable(active.value())) {
+            return active;
+        }
+        for (RecipeHolder<MeknucParticleAcceleratorRecipe> holder : recipes) {
+            if (holder.value().mode() == mode && isStartable(holder.value())) {
+                return holder;
+            }
+        }
+        return null;
     }
 
-    private boolean isStartable(List<MeknucParticleAcceleratorRecipes.Recipe> recipes, int index) {
-        MeknucParticleAcceleratorRecipes.Recipe recipe = recipeAt(recipes, index);
-        return recipe != null && recipe.mode() == data.getMode() && hasTarget(recipe) && hasChemicals(recipe)
-              && canStoreOutput(recipe) && data.energyContainer.getEnergy() >= scaledEnergyPerTick(recipe);
+    private boolean isStartable(MeknucParticleAcceleratorRecipe recipe) {
+        return hasTarget(recipe) && hasChemicals(recipe) && canStoreOutput(recipe)
+              && data.energyContainer.getEnergy() >= scaledEnergyPerTick(recipe);
     }
 
-    private void reportBlockedRecipe(List<MeknucParticleAcceleratorRecipes.Recipe> recipes) {
+    private void reportBlockedRecipe(List<RecipeHolder<MeknucParticleAcceleratorRecipe>> recipes, int mode) {
         data.setProgressTicks(0);
         data.setRecipeDuration(0);
         data.setActiveEnergyPerTick(0.0D);
         ItemStack input = data.getTargetInputSlot().getStack();
 
-        int candidate = -1;
+        RecipeHolder<MeknucParticleAcceleratorRecipe> candidate = null;
         if (!input.isEmpty()) {
-            for (int i = 0; i < recipes.size(); i++) {
-                MeknucParticleAcceleratorRecipes.Recipe recipe = recipes.get(i);
-                if (recipe.mode() == data.getMode() && recipe.hasItemInput()
-                      && input.is(recipe.input().getItem())) {
-                    candidate = i;
+            for (RecipeHolder<MeknucParticleAcceleratorRecipe> holder : recipes) {
+                MeknucParticleAcceleratorRecipe recipe = holder.value();
+                if (recipe.mode() == mode && recipe.hasItemInput()
+                      && ItemStack.isSameItemSameComponents(input, recipe.input())) {
+                    candidate = holder;
                     break;
                 }
             }
         }
-        if (candidate < 0) {
-            for (int i = 0; i < recipes.size(); i++) {
-                MeknucParticleAcceleratorRecipes.Recipe recipe = recipes.get(i);
-                if (recipe.mode() == data.getMode() && !recipe.hasItemInput() && hasTarget(recipe)) {
-                    candidate = i;
+        if (candidate == null) {
+            for (RecipeHolder<MeknucParticleAcceleratorRecipe> holder : recipes) {
+                MeknucParticleAcceleratorRecipe recipe = holder.value();
+                if (recipe.mode() == mode && !recipe.hasItemInput() && hasTarget(recipe)) {
+                    candidate = holder;
                     break;
                 }
             }
         }
-        if (candidate < 0) {
-            data.setActiveRecipeIndex(-1);
+        if (candidate == null) {
+            data.clearActiveRecipe();
             data.setStatus(MeknucParticleAcceleratorConstants.STATUS_NO_RECIPE);
             return;
         }
 
-        data.setActiveRecipeIndex(candidate);
-        MeknucParticleAcceleratorRecipes.Recipe recipe = recipes.get(candidate);
+        MeknucParticleAcceleratorRecipe recipe = candidate.value();
+        data.setActiveRecipe(candidate.id(), recipe);
         data.setRecipeDuration(scaledDuration(recipe));
         data.setActiveEnergyPerTick(scaledEnergyPerTick(recipe));
         if (!hasTarget(recipe)) {
@@ -148,32 +161,33 @@ final class MeknucParticleAcceleratorProcessor {
             data.setStatus(MeknucParticleAcceleratorConstants.STATUS_MISSING_CHEMICAL);
         } else if (!canStoreOutput(recipe)) {
             data.setStatus(MeknucParticleAcceleratorConstants.STATUS_OUTPUT_FULL);
-        } else if (data.energyContainer.getEnergy() < recipe.energyPerTick()) {
+        } else if (data.energyContainer.getEnergy() < scaledEnergyPerTick(recipe)) {
             data.setStatus(MeknucParticleAcceleratorConstants.STATUS_NO_ENERGY);
         } else {
             data.setStatus(MeknucParticleAcceleratorConstants.STATUS_IDLE);
         }
     }
 
-    private boolean hasTarget(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private boolean hasTarget(MeknucParticleAcceleratorRecipe recipe) {
         if (!recipe.hasItemInput()) {
             return true;
         }
         ItemStack stack = data.getTargetInputSlot().getStack();
-        return !stack.isEmpty() && stack.is(recipe.input().getItem()) && stack.getCount() >= recipe.inputCount();
+        return !stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, recipe.input())
+              && stack.getCount() >= recipe.inputCount();
     }
 
-    private boolean hasChemicals(MeknucParticleAcceleratorRecipes.Recipe recipe) {
-        for (ChemicalInput chemicalInput : recipe.chemicalInputs()) {
-            IChemicalTank tank = data.tankFor(chemicalInput.chemical());
-            if (tank == null || tank.getStored() < chemicalInput.amount()) {
+    private boolean hasChemicals(MeknucParticleAcceleratorRecipe recipe) {
+        for (ChemicalStack chemicalInput : recipe.chemicalInputs()) {
+            IChemicalTank tank = data.tankFor(chemicalInput.getChemical());
+            if (tank == null || tank.getStored() < chemicalInput.getAmount()) {
                 return false;
             }
         }
         return true;
     }
 
-    private boolean consumeEnergy(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private boolean consumeEnergy(MeknucParticleAcceleratorRecipe recipe) {
         long energyPerTick = scaledEnergyPerTick(recipe);
         if (data.energyContainer.getEnergy() < energyPerTick) {
             return false;
@@ -181,10 +195,10 @@ final class MeknucParticleAcceleratorProcessor {
         return data.energyContainer.extract(energyPerTick, Action.EXECUTE, AutomationType.INTERNAL) >= energyPerTick;
     }
 
-    private boolean canStoreOutput(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private boolean canStoreOutput(MeknucParticleAcceleratorRecipe recipe) {
         if (recipe.hasChemicalOutput()) {
-            IChemicalTank tank = data.tankFor(recipe.chemicalOutput());
-            return tank != null && tank.getStored() + recipe.chemicalOutputAmount() <= tank.getCapacity();
+            IChemicalTank tank = data.tankFor(recipe.chemicalOutput().getChemical());
+            return tank != null && tank.getStored() + recipe.chemicalOutput().getAmount() <= tank.getCapacity();
         }
         ItemStack result = recipe.output();
         ItemStack current = data.getTargetOutputSlot().getStack();
@@ -195,11 +209,11 @@ final class MeknucParticleAcceleratorProcessor {
               && current.getCount() + result.getCount() <= data.getTargetOutputSlot().getLimit(result);
     }
 
-    private void finishRecipe(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private void finishRecipe(MeknucParticleAcceleratorRecipe recipe) {
         if (recipe.hasChemicalOutput()) {
-            IChemicalTank tank = data.tankFor(recipe.chemicalOutput());
+            IChemicalTank tank = data.tankFor(recipe.chemicalOutput().getChemical());
             if (tank != null) {
-                tank.insert(recipe.chemicalOutputStack(), Action.EXECUTE, AutomationType.INTERNAL);
+                tank.insert(recipe.chemicalOutput().copy(), Action.EXECUTE, AutomationType.INTERNAL);
             }
         } else {
             data.getTargetOutputSlot().insertItem(recipe.output().copy(), Action.EXECUTE, AutomationType.INTERNAL);
@@ -215,11 +229,11 @@ final class MeknucParticleAcceleratorProcessor {
         data.setActiveEnergyPerTick(0.0D);
     }
 
-    private int scaledDuration(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private int scaledDuration(MeknucParticleAcceleratorRecipe recipe) {
         return data.scaledDuration(recipe);
     }
 
-    private long scaledEnergyPerTick(MeknucParticleAcceleratorRecipes.Recipe recipe) {
+    private long scaledEnergyPerTick(MeknucParticleAcceleratorRecipe recipe) {
         return data.scaledEnergyPerTick(recipe);
     }
 }

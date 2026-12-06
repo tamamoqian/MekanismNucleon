@@ -1,0 +1,24 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "acceleration",
+  "input": {
+    "id": "mekanism:dust_lead",
+    "count": 1
+  },
+  "chemical_inputs": [
+    {
+      "id": "meknuc:hot_proton_plasma",
+      "amount": 10000
+    },
+    {
+      "id": "meknuc:hot_neutron_plasma",
+      "amount": 10000
+    }
+  ],
+  "output": {
+    "id": "meknuc:polonium_210_dust",
+    "count": 1
+  },
+  "duration": 1200,
+  "energy_per_tick": 100000000
+}

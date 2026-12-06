@@ -1,0 +1,16 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "collection",
+  "chemical_inputs": [
+    {
+      "id": "mekanism:hydrogen",
+      "amount": 10000
+    }
+  ],
+  "chemical_output": {
+    "id": "meknuc:hot_proton_plasma",
+    "amount": 1000
+  },
+  "duration": 200,
+  "energy_per_tick": 10000000
+}
