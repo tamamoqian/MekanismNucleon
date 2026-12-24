@@ -2,11 +2,13 @@ package meknuc.client;
 
 import mekanism.client.ClientRegistrationUtil;
 import meknuc.Meknuc;
+import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeContainerTypes;
 import meknuc.client.gui.MeknucBwrGui;
 import meknuc.client.gui.MeknucBwrLogicAdapterGui;
 import meknuc.client.gui.MeknucBwrStatsGui;
 import meknuc.client.gui.MeknucParticleAcceleratorGui;
 import meknuc.client.gui.MeknucFbrGui;
+import meknuc.client.gui.MeknucHighSpeedGasCentrifugeGui;
 import meknuc.client.gui.MeknucPwrGui;
 import meknuc.client.gui.MeknucPwrLogicAdapterGui;
 import meknuc.client.gui.MeknucPwrStatsGui;
@@ -48,5 +50,7 @@ public class MeknucClientRegistration {
               MeknucWasteStorageGui::new);
         ClientRegistrationUtil.registerScreen(event, MeknucParticleAcceleratorContainerTypes.PARTICLE_ACCELERATOR,
               MeknucParticleAcceleratorGui::new);
+        ClientRegistrationUtil.registerScreen(event, MeknucHighSpeedGasCentrifugeContainerTypes.HIGH_SPEED_GAS_CENTRIFUGE,
+              MeknucHighSpeedGasCentrifugeGui::new);
     }
 }

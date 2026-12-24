@@ -3,6 +3,9 @@ package meknuc.client.jei;
 import java.util.List;
 
 import meknuc.Meknuc;
+import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeBlocks;
+import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipe;
+import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipes;
 import meknuc.particle.MeknucParticleAcceleratorBlocks;
 import meknuc.particle.MeknucParticleAcceleratorRecipe;
 import meknuc.particle.MeknucParticleAcceleratorRecipes;
@@ -39,6 +42,8 @@ public class MeknucJEIPlugin implements IModPlugin {
         registration.addRecipeCategories(new MeknucParticleAcceleratorJEICategory(helper,
               helper.createDrawable(ResourceLocation.fromNamespaceAndPath(Meknuc.MOD_ID,
                     "textures/jei/particle_accelerator.png"), 0, 0, 16, 16)));
+        registration.addRecipeCategories(new MeknucHighSpeedGasCentrifugeJEICategory(helper,
+              helper.createDrawableItemStack(new ItemStack(MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE.asItem()))));
     }
 
     @Override
@@ -63,6 +68,15 @@ public class MeknucJEIPlugin implements IModPlugin {
             } else {
                 Meknuc.LOGGER.info("Registering {} particle accelerator recipes with JEI", acceleratorRecipes.size());
                 registration.addRecipes(MeknucParticleAcceleratorJEICategory.RECIPE_TYPE, acceleratorRecipes);
+            }
+            List<MeknucHighSpeedGasCentrifugeRecipe> centrifugeRecipes = minecraft.level.getRecipeManager()
+                  .getAllRecipesFor(MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPE.get())
+                  .stream().map(RecipeHolder::value).toList();
+            if (centrifugeRecipes.isEmpty()) {
+                Meknuc.LOGGER.warn("No meknuc:high_speed_gas_centrifuge recipes were found, JEI will not show any high-speed gas centrifuge recipes");
+            } else {
+                Meknuc.LOGGER.info("Registering {} high-speed gas centrifuge recipes with JEI", centrifugeRecipes.size());
+                registration.addRecipes(MeknucHighSpeedGasCentrifugeJEICategory.RECIPE_TYPE, centrifugeRecipes);
             }
         }
     }
@@ -89,6 +103,8 @@ public class MeknucJEIPlugin implements IModPlugin {
               MeknucParticleAcceleratorBlocks.PARTICLE_ACCELERATOR_CONTROLLER,
               MeknucParticleAcceleratorBlocks.PARTICLE_ACCELERATOR_PORT,
               MeknucParticleAcceleratorBlocks.PARTICLE_ACCELERATOR_RADIATION_RESISTANT_CASING);
+        registration.addRecipeCatalysts(MeknucHighSpeedGasCentrifugeJEICategory.RECIPE_TYPE,
+              MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE);
     }
 
     private static ItemStack fuelRodIcon() {

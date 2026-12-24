@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "ICI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "meknuc:radiation_resistant_high_strength_alloy_ingot"
+    },
+    "C": {
+      "item": "meknuc:radiation_control_circuit"
+    }
+  },
+  "result": {
+    "id": "meknuc:high_speed_gas_centrifuge",
+    "count": 1
+  }
+}

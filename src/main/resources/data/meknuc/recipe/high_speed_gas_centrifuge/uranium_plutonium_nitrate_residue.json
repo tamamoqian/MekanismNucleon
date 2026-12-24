@@ -1,0 +1,21 @@
+{
+  "type": "meknuc:high_speed_gas_centrifuge",
+  "input": {
+    "chemical": "meknuc:uranium_plutonium_nitrate_fission_residue_mixture",
+    "amount": 1000
+  },
+  "outputs": [
+    {
+      "id": "meknuc:uranium_238",
+      "amount": 500
+    },
+    {
+      "id": "meknuc:plutonium_239",
+      "amount": 200
+    },
+    {
+      "id": "meknuc:technetium_99",
+      "amount": 50
+    }
+  ]
+}

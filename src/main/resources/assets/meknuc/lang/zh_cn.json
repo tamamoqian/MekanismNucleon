@@ -488,5 +488,20 @@
   "gui.meknuc.waste_storage.recipe_idle": "未运行",
   "gui.meknuc.waste_storage.recipe_tooltip": "衰变时间：%s 秒",
   "gui.meknuc.waste_storage.progress": "进度：%s",
-  "gui.meknuc.waste_storage.no_room": "废料存储空间已满"
+  "gui.meknuc.waste_storage.no_room": "废料存储空间已满",
+  "block.meknuc.high_speed_gas_centrifuge": "高速气体离心机",
+  "description.meknuc.high_speed_gas_centrifuge": "通过 JSON 配方将一种气体分离为至多三种气体。",
+  "gui.meknuc.high_speed_gas_centrifuge.title": "高速气体离心机",
+  "gui.meknuc.high_speed_gas_centrifuge.status.idle": "待机",
+  "gui.meknuc.high_speed_gas_centrifuge.status.running": "运行中",
+  "gui.meknuc.high_speed_gas_centrifuge.status.no_recipe": "无匹配配方",
+  "gui.meknuc.high_speed_gas_centrifuge.status.output_full": "输出缓存已满",
+  "gui.meknuc.high_speed_gas_centrifuge.status.no_energy": "能量不足",
+  "gui.meknuc.high_speed_gas_centrifuge.input": "输入",
+  "gui.meknuc.high_speed_gas_centrifuge.output_1": "输出 1",
+  "gui.meknuc.high_speed_gas_centrifuge.output_2": "输出 2",
+  "gui.meknuc.high_speed_gas_centrifuge.output_3": "输出 3",
+  "gui.meknuc.high_speed_gas_centrifuge.progress": "进度：%s%%",
+  "gui.meknuc.high_speed_gas_centrifuge.energy_rate": "能耗：%s/t",
+  "jei.meknuc.high_speed_gas_centrifuge": "高速气体离心机"
 }

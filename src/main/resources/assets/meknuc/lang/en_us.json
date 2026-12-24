@@ -488,5 +488,20 @@
   "gui.meknuc.waste_storage.recipe_idle": "Idle",
   "gui.meknuc.waste_storage.recipe_tooltip": "Decay time: %s s",
   "gui.meknuc.waste_storage.progress": "Progress: %s",
-  "gui.meknuc.waste_storage.no_room": "Waste storage is full"
+  "gui.meknuc.waste_storage.no_room": "Waste storage is full",
+  "block.meknuc.high_speed_gas_centrifuge": "High-Speed Gas Centrifuge",
+  "description.meknuc.high_speed_gas_centrifuge": "Separates one gas into up to three gases using JSON-driven recipes.",
+  "gui.meknuc.high_speed_gas_centrifuge.title": "High-Speed Gas Centrifuge",
+  "gui.meknuc.high_speed_gas_centrifuge.status.idle": "Idle",
+  "gui.meknuc.high_speed_gas_centrifuge.status.running": "Running",
+  "gui.meknuc.high_speed_gas_centrifuge.status.no_recipe": "No matching recipe",
+  "gui.meknuc.high_speed_gas_centrifuge.status.output_full": "Output buffer full",
+  "gui.meknuc.high_speed_gas_centrifuge.status.no_energy": "Not enough energy",
+  "gui.meknuc.high_speed_gas_centrifuge.input": "Input",
+  "gui.meknuc.high_speed_gas_centrifuge.output_1": "Output 1",
+  "gui.meknuc.high_speed_gas_centrifuge.output_2": "Output 2",
+  "gui.meknuc.high_speed_gas_centrifuge.output_3": "Output 3",
+  "gui.meknuc.high_speed_gas_centrifuge.progress": "Progress: %s%%",
+  "gui.meknuc.high_speed_gas_centrifuge.energy_rate": "Energy: %s/t",
+  "jei.meknuc.high_speed_gas_centrifuge": "High-Speed Gas Centrifuge"
 }

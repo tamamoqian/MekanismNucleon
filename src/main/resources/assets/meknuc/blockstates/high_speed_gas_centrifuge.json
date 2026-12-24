@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "meknuc:block/high_speed_gas_centrifuge"
+    },
+    "facing=south": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": -90
+    }
+  }
+}
