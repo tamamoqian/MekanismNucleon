@@ -1,17 +1,32 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,active=false": {
       "model": "meknuc:block/high_speed_gas_centrifuge"
     },
-    "facing=south": {
+    "facing=south,active=false": {
       "model": "meknuc:block/high_speed_gas_centrifuge",
       "y": 180
     },
-    "facing=east": {
+    "facing=east,active=false": {
       "model": "meknuc:block/high_speed_gas_centrifuge",
       "y": 90
     },
-    "facing=west": {
+    "facing=west,active=false": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": -90
+    },
+    "facing=north,active=true": {
+      "model": "meknuc:block/high_speed_gas_centrifuge"
+    },
+    "facing=south,active=true": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": 180
+    },
+    "facing=east,active=true": {
+      "model": "meknuc:block/high_speed_gas_centrifuge",
+      "y": 90
+    },
+    "facing=west,active=true": {
       "model": "meknuc:block/high_speed_gas_centrifuge",
       "y": -90
     }

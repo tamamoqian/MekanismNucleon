@@ -503,5 +503,15 @@
   "gui.meknuc.high_speed_gas_centrifuge.output_3": "Output 3",
   "gui.meknuc.high_speed_gas_centrifuge.progress": "Progress: %s%%",
   "gui.meknuc.high_speed_gas_centrifuge.energy_rate": "Energy: %s/t",
-  "jei.meknuc.high_speed_gas_centrifuge": "High-Speed Gas Centrifuge"
+  "jei.meknuc.high_speed_gas_centrifuge": "High-Speed Gas Centrifuge",
+  "block.meknuc.ball_mill": "Ball Mill",
+  "description.meknuc.ball_mill": "Combines 1 to 4 input items into one JSON-defined output.",
+  "gui.meknuc.ball_mill.title": "Ball Mill",
+  "gui.meknuc.ball_mill.status.idle": "Idle",
+  "gui.meknuc.ball_mill.status.running": "Running",
+  "gui.meknuc.ball_mill.status.no_recipe": "No matching recipe",
+  "gui.meknuc.ball_mill.status.output_full": "Output slot full",
+  "gui.meknuc.ball_mill.status.no_energy": "Not enough energy",
+  "gui.meknuc.ball_mill.progress": "Progress: %s%%",
+  "jei.meknuc.ball_mill": "Ball Mill"
 }

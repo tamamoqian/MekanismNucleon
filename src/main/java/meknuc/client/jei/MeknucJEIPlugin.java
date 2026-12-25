@@ -3,6 +3,9 @@ package meknuc.client.jei;
 import java.util.List;
 
 import meknuc.Meknuc;
+import meknuc.ballmill.MeknucBallMillBlocks;
+import meknuc.ballmill.MeknucBallMillRecipe;
+import meknuc.ballmill.MeknucBallMillRecipes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeBlocks;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipe;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipes;
@@ -44,6 +47,8 @@ public class MeknucJEIPlugin implements IModPlugin {
                     "textures/jei/particle_accelerator.png"), 0, 0, 16, 16)));
         registration.addRecipeCategories(new MeknucHighSpeedGasCentrifugeJEICategory(helper,
               helper.createDrawableItemStack(new ItemStack(MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE.asItem()))));
+        registration.addRecipeCategories(new MeknucBallMillJEICategory(helper,
+              helper.createDrawableItemStack(new ItemStack(MeknucBallMillBlocks.BALL_MILL.asItem()))));
     }
 
     @Override
@@ -78,6 +83,15 @@ public class MeknucJEIPlugin implements IModPlugin {
                 Meknuc.LOGGER.info("Registering {} high-speed gas centrifuge recipes with JEI", centrifugeRecipes.size());
                 registration.addRecipes(MeknucHighSpeedGasCentrifugeJEICategory.RECIPE_TYPE, centrifugeRecipes);
             }
+            List<MeknucBallMillRecipe> ballMillRecipes = minecraft.level.getRecipeManager()
+                  .getAllRecipesFor(MeknucBallMillRecipes.RECIPE_TYPE.get())
+                  .stream().map(RecipeHolder::value).toList();
+            if (ballMillRecipes.isEmpty()) {
+                Meknuc.LOGGER.warn("No meknuc:ball_mill recipes were found, JEI will not show any ball mill recipes");
+            } else {
+                Meknuc.LOGGER.info("Registering {} ball mill recipes with JEI", ballMillRecipes.size());
+                registration.addRecipes(MeknucBallMillJEICategory.RECIPE_TYPE, ballMillRecipes);
+            }
         }
     }
 
@@ -105,6 +119,8 @@ public class MeknucJEIPlugin implements IModPlugin {
               MeknucParticleAcceleratorBlocks.PARTICLE_ACCELERATOR_RADIATION_RESISTANT_CASING);
         registration.addRecipeCatalysts(MeknucHighSpeedGasCentrifugeJEICategory.RECIPE_TYPE,
               MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE);
+        registration.addRecipeCatalysts(MeknucBallMillJEICategory.RECIPE_TYPE,
+              MeknucBallMillBlocks.BALL_MILL);
     }
 
     private static ItemStack fuelRodIcon() {

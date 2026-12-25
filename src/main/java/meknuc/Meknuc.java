@@ -5,6 +5,10 @@ import meknuc.blocks.MeknucBlockTileEntityTypes;
 import meknuc.blocks.MeknucFbrBlocks;
 import meknuc.blocks.MeknucWasteStorageBlocks;
 import meknuc.chemicals.MeknucChemicals;
+import meknuc.ballmill.MeknucBallMillBlocks;
+import meknuc.ballmill.MeknucBallMillContainerTypes;
+import meknuc.ballmill.MeknucBallMillRecipes;
+import meknuc.ballmill.MeknucBallMillTileEntityTypes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeBlocks;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeContainerTypes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipes;
@@ -99,6 +103,7 @@ public class Meknuc {
                 MeknucWasteStorageBlocks.addTabBlocks(output);
                 MeknucTurbineBlocks.addTabBlocks(output);
                 MeknucHighSpeedGasCentrifugeBlocks.addTabBlocks(output);
+                MeknucBallMillBlocks.addTabBlocks(output);
             }).build());
 
     public Meknuc(IEventBus modEventBus, ModContainer modContainer) {
@@ -146,6 +151,11 @@ public class Meknuc {
         MeknucHighSpeedGasCentrifugeContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPES.register(modEventBus);
         MeknucHighSpeedGasCentrifugeRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        MeknucBallMillBlocks.BLOCKS.register(modEventBus);
+        MeknucBallMillTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
+        MeknucBallMillContainerTypes.CONTAINER_TYPES.register(modEventBus);
+        MeknucBallMillRecipes.RECIPE_TYPES.register(modEventBus);
+        MeknucBallMillRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         MeknucMenuTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucSpentFuelPoolContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucWasteStorageContainerTypes.CONTAINER_TYPES.register(modEventBus);
