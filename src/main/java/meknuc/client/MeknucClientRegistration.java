@@ -4,6 +4,8 @@ import mekanism.client.ClientRegistrationUtil;
 import meknuc.Meknuc;
 import meknuc.ballmill.MeknucBallMillContainerTypes;
 import meknuc.client.gui.MeknucBallMillGui;
+import meknuc.fuelassembly.MeknucFuelRodAssemblyContainerTypes;
+import meknuc.client.gui.MeknucFuelRodAssemblyGui;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeContainerTypes;
 import meknuc.client.gui.MeknucBwrGui;
 import meknuc.client.gui.MeknucBwrLogicAdapterGui;
@@ -56,5 +58,7 @@ public class MeknucClientRegistration {
               MeknucHighSpeedGasCentrifugeGui::new);
         ClientRegistrationUtil.registerScreen(event, MeknucBallMillContainerTypes.BALL_MILL,
               MeknucBallMillGui::new);
+        ClientRegistrationUtil.registerScreen(event, MeknucFuelRodAssemblyContainerTypes.FUEL_ROD_ASSEMBLY_MACHINE,
+              MeknucFuelRodAssemblyGui::new);
     }
 }

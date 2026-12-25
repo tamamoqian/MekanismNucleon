@@ -4,6 +4,10 @@ import meknuc.blocks.MeknucBlock;
 import meknuc.blocks.MeknucBlockTileEntityTypes;
 import meknuc.blocks.MeknucFbrBlocks;
 import meknuc.blocks.MeknucWasteStorageBlocks;
+import meknuc.fuelassembly.MeknucFuelRodAssemblyBlocks;
+import meknuc.fuelassembly.MeknucFuelRodAssemblyContainerTypes;
+import meknuc.fuelassembly.MeknucFuelRodAssemblyRecipes;
+import meknuc.fuelassembly.MeknucFuelRodAssemblyTileEntityTypes;
 import meknuc.chemicals.MeknucChemicals;
 import meknuc.ballmill.MeknucBallMillBlocks;
 import meknuc.ballmill.MeknucBallMillContainerTypes;
@@ -104,6 +108,7 @@ public class Meknuc {
                 MeknucTurbineBlocks.addTabBlocks(output);
                 MeknucHighSpeedGasCentrifugeBlocks.addTabBlocks(output);
                 MeknucBallMillBlocks.addTabBlocks(output);
+                MeknucFuelRodAssemblyBlocks.addTabBlocks(output);
             }).build());
 
     public Meknuc(IEventBus modEventBus, ModContainer modContainer) {
@@ -156,6 +161,11 @@ public class Meknuc {
         MeknucBallMillContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucBallMillRecipes.RECIPE_TYPES.register(modEventBus);
         MeknucBallMillRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        MeknucFuelRodAssemblyBlocks.BLOCKS.register(modEventBus);
+        MeknucFuelRodAssemblyTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
+        MeknucFuelRodAssemblyContainerTypes.CONTAINER_TYPES.register(modEventBus);
+        MeknucFuelRodAssemblyRecipes.RECIPE_TYPES.register(modEventBus);
+        MeknucFuelRodAssemblyRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         MeknucMenuTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucSpentFuelPoolContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucWasteStorageContainerTypes.CONTAINER_TYPES.register(modEventBus);

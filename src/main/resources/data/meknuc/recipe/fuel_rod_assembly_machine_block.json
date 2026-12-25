@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["III", "ICI", "III"],
+  "key": {
+    "I": {"item":"meknuc:high_strength_alloy_ingot"},
+    "C": {"item":"meknuc:radiation_control_circuit"}
+  },
+  "result": {"id":"meknuc:fuel_rod_assembly_machine_block", "count":1}
+}
