@@ -1,0 +1,17 @@
+{
+  "type": "mekanism:compressing",
+  "per_tick_usage": false,
+  "chemical_input": {
+    "amount": 200,
+    "chemical": "mekanism:oxygen"
+  },
+  "item_input": {
+    "count": 1,
+    "item": "meknuc:plutonium_239_dust"
+  },
+  "output": {
+    "count": 1,
+    "id": "meknuc:plutonium_239_fuel_pellet"
+  }
+}
+

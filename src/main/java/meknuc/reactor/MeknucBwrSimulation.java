@@ -123,9 +123,7 @@ final class MeknucBwrSimulation {
             data.stopIfExhausted();
             return;
         }
-        ItemStack product = fuel.copyWithCount(1);
-        MeknucItemFuelRodBase.setRadiation(product, 0);
-        MeknucItemFuelRodBase.setHot(product, true);
+        ItemStack product = MeknucItemFuelRodBase.hotStack(type, 1);
         if (!data.canStore(product, rods)) {
             data.stopIfExhausted();
             return;

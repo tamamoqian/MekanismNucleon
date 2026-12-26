@@ -1,7 +1,9 @@
 package meknuc.items;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
@@ -110,7 +112,28 @@ public class MeknucItems {
             DATA_COMPONENTS.register("rod_type", () -> DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ROD_HOT =
             DATA_COMPONENTS.register("rod_hot", () -> DataComponentType.<Boolean>builder().persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** 旧版共享燃料棒物品：保留以兼容旧存档/旧配方中已有的组件形式燃料棒，不再放进创造物品栏。 */
     public static final DeferredItem<MeknucItemFuelRodBase> FUEL_ROD = registerNoTab("fuel_rod", () -> new MeknucItemFuelRodBase(new Item.Properties().stacksTo(16)));
+
+    /** 每种燃料棒类型、状态均为独立物品，不再依赖组件的燃料棒物品形式。 */
+    public static final Map<MeknucRodType, DeferredItem<MeknucItemFuelRodBase>> FRESH_FUEL_RODS = new EnumMap<>(MeknucRodType.class);
+    public static final Map<MeknucRodType, DeferredItem<MeknucItemFuelRodBase>> DEPLETED_FUEL_RODS = new EnumMap<>(MeknucRodType.class);
+    public static final Map<MeknucRodType, DeferredItem<MeknucItemFuelRodBase>> HOT_FUEL_RODS = new EnumMap<>(MeknucRodType.class);
+    public static final Map<MeknucRodType, DeferredItem<MeknucItemFuelRodBase>> UNSINTERED_FUEL_RODS = new EnumMap<>(MeknucRodType.class);
+
+    static {
+        for (MeknucRodType type : MeknucRodType.VALUES) {
+            String id = type.id();
+            FRESH_FUEL_RODS.put(type, registerNoTab(id, () -> new MeknucItemFuelRodBase(
+                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.FRESH)));
+            DEPLETED_FUEL_RODS.put(type, registerNoTab(id + "_depleted", () -> new MeknucItemFuelRodBase(
+                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.DEPLETED)));
+            HOT_FUEL_RODS.put(type, registerNoTab("depleted_hot_" + id, () -> new MeknucItemFuelRodBase(
+                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.HOT)));
+            UNSINTERED_FUEL_RODS.put(type, registerNoTab("unsintered_" + id, () -> new MeknucItemFuelRodBase(
+                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.FRESH)));
+        }
+    }
     public static final DeferredItem<MeknucItemOreZircon> ZIRCON_ORE_ITEM = register("zircon_ore_item", () -> new MeknucItemOreZircon(new Item.Properties()));
     public static final DeferredItem<MeknucItemIngotZircon> ZIRCON_INGOT = register("zircon_ingot", () -> new MeknucItemIngotZircon(new Item.Properties()));
     public static final DeferredItem<MeknucItemOreThorium> THORIUM_ORE_ITEM = register("thorium_ore_item", () -> new MeknucItemOreThorium(new Item.Properties()));

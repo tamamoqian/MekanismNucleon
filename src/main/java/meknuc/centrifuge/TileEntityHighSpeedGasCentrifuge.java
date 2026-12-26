@@ -2,6 +2,7 @@ package meknuc.centrifuge;
 
 import java.util.EnumSet;
 import java.util.List;
+import meknuc.MeknucClient;
 import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
@@ -125,6 +126,15 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
         this.configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
         this.ejectorComponent = new TileComponentEjector(this);
         this.ejectorComponent.setOutputData(this.configComponent, TransmissionType.ITEM, TransmissionType.CHEMICAL);
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        // 与 Mekanism 机器音效逻辑一致：机器被破坏/移除时立即停止循环音效
+        if (level != null && level.isClientSide) {
+            MeknucClient.stopTileSound(getBlockPos());
+        }
     }
 
     @Override

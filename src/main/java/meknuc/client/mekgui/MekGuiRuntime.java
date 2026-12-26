@@ -25,8 +25,10 @@ import mekanism.api.energy.IEnergyContainer;
 import mekanism.client.gui.GuiMekanism;
 import mekanism.client.gui.IGuiWrapper;
 import mekanism.client.gui.element.GuiElement;
+import mekanism.client.gui.GuiUtils;
 import mekanism.client.gui.element.tab.window.GuiSideConfigurationTab;
 import mekanism.client.gui.element.tab.window.GuiTransporterConfigTab;
+import mekanism.client.render.MekanismRenderer;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
 import mekanism.client.gui.tooltip.TooltipUtils;
@@ -36,6 +38,8 @@ import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.tile.interfaces.ISideConfiguration;
 import meknuc.ballmill.TileEntityBallMill;
 import meknuc.centrifuge.TileEntityHighSpeedGasCentrifuge;
+import meknuc.client.gui.MeknucFuelAssemblySideConfigurationTab;
+import meknuc.fuelassembly.TileEntityFuelRodAssembly;
 import meknuc.client.jei.MeknucRecipeViewerTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -44,6 +48,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -95,6 +100,11 @@ public final class MekGuiRuntime {
             }
             Layout layout = loadLayout(blockId);
             if (layout == null) {
+                // 即使没有自定义布局，支持侧面配置的机器也自动补上 Mekanism 原生
+                // 侧面配置 / 传输器配置页签
+                int left = getInt(screen, "leftPos", 0);
+                int top = getInt(screen, "topPos", 0);
+                addConfigTabs(screen, gui, event, tile, left, top);
                 return;
             }
             apply(screen, gui, event, tile, layout);
@@ -312,6 +322,12 @@ public final class MekGuiRuntime {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static GuiElement newSideConfigTab(GuiMekanism<?> gui, TileEntityMekanism tile) {
+        if (tile instanceof TileEntityFuelRodAssembly fuelAssembly) {
+            // 燃料棒组装机使用 Mekanism 同款窗口，但 4 个输入槽显示为 输入1~输入4
+            GuiSideConfigurationTab[] holder = new GuiSideConfigurationTab[1];
+            holder[0] = new MeknucFuelAssemblySideConfigurationTab(gui, fuelAssembly, () -> holder[0]);
+            return holder[0];
+        }
         GuiSideConfigurationTab[] holder = new GuiSideConfigurationTab[1];
         holder[0] = new GuiSideConfigurationTab(gui, tile, () -> holder[0]);
         return holder[0];
@@ -351,9 +367,11 @@ public final class MekGuiRuntime {
         String binding = m.binding == null ? "" : m.binding.trim();
         String prefix = binding;
         int index = 0;
+        boolean explicitIndex = false;
         int colon = binding.indexOf(':');
         if (colon >= 0) {
             prefix = binding.substring(0, colon);
+            explicitIndex = true;
             try {
                 index = Math.max(0, Integer.parseInt(binding.substring(colon + 1).trim()));
             } catch (NumberFormatException ignored) {
@@ -366,12 +384,24 @@ public final class MekGuiRuntime {
         } else if (prefix.equals("output")) {
             pool = outputs;
         } else if (prefix.startsWith("buffer")) {
-            pool = others;
+            // 兼容编辑器旧默认绑定：容器填装/倒空槽属于输入/输出槽，而不是内部缓存槽
+            if (m.type != null && m.type.startsWith("container_")) {
+                pool = m.type.endsWith("_fill") ? inputs : outputs;
+            } else {
+                pool = others;
+            }
         }
         if (pool != null) {
-            if (index < pool.size() && !mapped.contains(pool.get(index))) {
-                return pool.get(index);
+            if (explicitIndex) {
+                // 显式 input:N / output:N 必须严格对应机器内部第 N 个输入/输出槽；
+                // 索引越界或重复时不再回退到其他槽位，避免输入槽错位。
+                if (index < pool.size()) {
+                    Slot slot = pool.get(index);
+                    return mapped.contains(slot) ? null : slot;
+                }
+                return null;
             }
+            // 兼容旧布局中未写索引的通用 "input"/"output" 绑定：按顺序占用未映射槽位
             for (Slot slot : pool) {
                 if (!mapped.contains(slot)) {
                     return slot;
@@ -807,9 +837,35 @@ public final class MekGuiRuntime {
 
         @Override
         public boolean isMouseOver(double mouseX, double mouseY) {
-            // LayoutElement 保持 active=false 以免拦截槽位点击，但悬停提示需要它参与 tooltip 查找
-            return this.visible && mouseX >= this.getX() && mouseY >= this.getY()
-                  && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
+            // LayoutElement 保持 active=false 以免拦截槽位点击，但悬停提示需要它参与 tooltip 查找。
+            // 注意：Mekanism 的 GuiMekanism.isHovering(Slot...) 会检查 overNoButtons()（任何子元素
+            // isMouseOver 为 true 就认为鼠标在按钮上并阻止槽位悬停/点击），所以这里必须对
+            // 所有机器槽位和玩家背包槽位区域返回 false，否则整个机器 GUI 的槽位都会失效。
+            if (!this.visible) {
+                return false;
+            }
+            if (mouseX < this.getX() || mouseY < this.getY()
+                  || mouseX >= this.getX() + this.width || mouseY >= this.getY() + this.height) {
+                return false;
+            }
+            Screen current = Minecraft.getInstance().screen;
+            if (current instanceof AbstractContainerScreen<?> acs) {
+                int relX = (int) Math.floor(mouseX - this.getX());
+                int relY = (int) Math.floor(mouseY - this.getY());
+                for (Slot slot : acs.getMenu().slots) {
+                    if (relX >= slot.x && relX < slot.x + 16 && relY >= slot.y && relY < slot.y + 16) {
+                        return false;
+                    }
+                }
+            }
+            for (Module m : this.layout.modules) {
+                if (isSlotModule(m.type)
+                      && mouseX >= this.getX() + m.x && mouseX < this.getX() + m.x + m.w
+                      && mouseY >= this.getY() + m.y && mouseY < this.getY() + m.y + m.h) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         @Override
@@ -906,14 +962,29 @@ public final class MekGuiRuntime {
             Object tank = selectTank(m, fluidKind);
             double fraction = 0.0;
             int fill = 0xB0A0A0A0;
+            boolean skipFlatFill = false;
             if (tank instanceof IChemicalTank ct) {
+                // 化学品/气体罐与 Mekanism GuiChemicalGauge 一致：使用化学品贴图平铺并按化学品颜色着色，
+                // 而不是整块纯色填充。
+                skipFlatFill = true;
                 long cap = ct.getCapacity();
                 fraction = cap > 0 ? clamp01(ct.getStored() / (double) cap) : 0.0;
                 ChemicalStack stack = ct.getStack();
                 if (!stack.isEmpty()) {
                     fill = withAlpha(stack.getChemicalTint(), 0xB0);
-                } else {
-                    fill = m.type.equals("buffer_gas") || m.type.equals("gas") ? 0xB050EB96 : 0xB0EB8C3C;
+                    TextureAtlasSprite icon = MekanismRenderer.getChemicalTexture(stack);
+                    int scale = (int) Math.round(fraction * (m.h - 2));
+                    if (icon != null && scale > 0 && m.w > 2 && m.h > 2) {
+                        MekanismRenderer.color(g, stack);
+                        GuiUtils.drawTiledSprite(g, m.x + 1, m.y + 1, m.h - 2, m.w - 2, scale, icon,
+                              16, 16, 0, GuiUtils.TilingDirection.UP_RIGHT);
+                        MekanismRenderer.resetColor(g);
+                    } else if (fraction > 0) {
+                        int fh = (int) Math.round(m.h * fraction);
+                        if (fh > 0) {
+                            g.fill(m.x, m.y + m.h - fh, m.x + m.w, m.y + m.h, fill);
+                        }
+                    }
                 }
             } else if (tank instanceof IFluidTank ft) {
                 int cap = ft.getCapacity();
@@ -926,7 +997,7 @@ public final class MekGuiRuntime {
                 }
             }
             int fh = (int) Math.round(m.h * fraction);
-            if (fh > 0) {
+            if (!skipFlatFill && fh > 0) {
                 g.fill(m.x, m.y + m.h - fh, m.x + m.w, m.y + m.h, fill);
             }
             blit(g, overlayTex != null ? overlayTex : GAUGE_OVERLAY_STANDARD, m.x, m.y, m.w, m.h);

@@ -1,6 +1,8 @@
 package meknuc.centrifuge;
 
+import mekanism.api.Upgrade;
 import mekanism.common.content.blocktype.Machine;
+import mekanism.common.lib.transmitter.TransmissionType;
 
 public final class MeknucHighSpeedGasCentrifugeBlockTypes {
 
@@ -12,6 +14,8 @@ public final class MeknucHighSpeedGasCentrifugeBlockTypes {
                 .withEnergyConfig(() -> TileEntityHighSpeedGasCentrifuge.ENERGY_CAPACITY,
                       () -> TileEntityHighSpeedGasCentrifuge.BASE_ENERGY_USAGE)
                 .withSound(MeknucHighSpeedGasCentrifugeSounds.RUNNING)
+                .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
+                .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY)
                 .build();
 
     private MeknucHighSpeedGasCentrifugeBlockTypes() {

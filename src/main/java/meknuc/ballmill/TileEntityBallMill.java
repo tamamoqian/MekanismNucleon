@@ -1,5 +1,6 @@
 package meknuc.ballmill;
 
+import java.util.EnumSet;
 import java.util.List;
 import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
@@ -20,7 +21,11 @@ import mekanism.common.inventory.container.sync.SyncableLong;
 import mekanism.common.inventory.slot.EnergyInventorySlot;
 import mekanism.common.inventory.slot.InputInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
+import mekanism.common.lib.transmitter.TransmissionType;
 import mekanism.common.tile.base.TileEntityMekanism;
+import mekanism.common.tile.component.TileComponentConfig;
+import mekanism.common.tile.component.TileComponentEjector;
+import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.UpgradeUtils;
 import net.minecraft.network.chat.Component;
@@ -39,7 +44,7 @@ import org.jetbrains.annotations.NotNull;
  * <p>四个物品输入槽按任意顺序共同满足配方的 1~4 个物品需求，完成后消耗所需物品并写入唯一输出槽。
  * 使用 Mekanism 的机器能量容器、物品槽位、升级和容器同步机制。
  */
-public class TileEntityBallMill extends TileEntityMekanism {
+public class TileEntityBallMill extends TileEntityMekanism implements ISideConfiguration {
 
     public static final long DEFAULT_ENERGY_CAPACITY = 1_000_000L;
     /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”写入 jar 后覆盖。 */
@@ -62,6 +67,8 @@ public class TileEntityBallMill extends TileEntityMekanism {
     EnergyInventorySlot energySlot;
 
     private MachineEnergyContainer<TileEntityBallMill> energyContainer;
+    public final TileComponentConfig configComponent;
+    public TileComponentEjector ejectorComponent;
     private int progress;
     private int ticksRequired = BASE_PROCESSING_TICKS;
     private int operationsPerTick = 1;
@@ -73,12 +80,31 @@ public class TileEntityBallMill extends TileEntityMekanism {
 
     public TileEntityBallMill(BlockPos pos, BlockState state) {
         super(MeknucBallMillBlocks.BALL_MILL, pos, state);
+        // Mekanism 原生侧面配置：4 个物品输入槽作为 INPUT 组，成品槽 OUTPUT，能量输入
+        this.configComponent = new TileComponentConfig(this,
+              EnumSet.of(TransmissionType.ITEM, TransmissionType.ENERGY));
+        this.configComponent.setupItemIOConfig(
+              List.of(inputSlot1, inputSlot2, inputSlot3, inputSlot4),
+              List.of(outputSlot), energySlot, false);
+        this.configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
+        this.ejectorComponent = new TileComponentEjector(this);
+        this.ejectorComponent.setOutputData(this.configComponent, TransmissionType.ITEM);
+    }
+
+    @Override
+    public TileComponentConfig getConfig() {
+        return configComponent;
+    }
+
+    @Override
+    public TileComponentEjector getEjector() {
+        return ejectorComponent;
     }
 
     @NotNull
     @Override
     protected IEnergyContainerHolder getInitialEnergyContainers(IContentsListener listener) {
-        EnergyContainerHelper builder = EnergyContainerHelper.forSide(facingSupplier);
+        EnergyContainerHelper builder = EnergyContainerHelper.forSideWithConfig(this);
         builder.addContainer(energyContainer = MachineEnergyContainer.input(this, listener));
         return builder.build();
     }
@@ -86,7 +112,7 @@ public class TileEntityBallMill extends TileEntityMekanism {
     @NotNull
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
-        InventorySlotHelper builder = InventorySlotHelper.forSide(facingSupplier);
+        InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
         builder.addSlot(inputSlot1 = InputInventorySlot.at(listener, 46, 17));
         builder.addSlot(inputSlot2 = InputInventorySlot.at(listener, 64, 17));
         builder.addSlot(inputSlot3 = InputInventorySlot.at(listener, 46, 35));
@@ -105,6 +131,9 @@ public class TileEntityBallMill extends TileEntityMekanism {
     @Override
     protected boolean onUpdateServer() {
         boolean sendUpdatePacket = super.onUpdateServer();
+        if (ejectorComponent != null) {
+            ejectorComponent.tickServer();
+        }
         energySlot.fillContainerOrConvert();
 
         long usedEnergy = 0L;

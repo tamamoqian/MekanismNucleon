@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "meknuc:unsintered_uranium_235_mox_fuel_rod"
+  },
+  "result": {
+    "id": "meknuc:uranium_235_mox_fuel_rod"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

@@ -10,5 +10,17 @@
       "meknuc:particle_accelerator_running"
     ],
     "subtitle": "subtitles.meknuc.particle_accelerator_running"
+  },
+  "tile.machine.high_speed_gas_centrifuge_running": {
+    "sounds": [
+      "meknuc:high_speed_gas_centrifuge_running"
+    ],
+    "subtitle": "subtitles.meknuc.high_speed_gas_centrifuge_running"
+  },
+  "tile.machine.fuel_rod_assembly_running": {
+    "sounds": [
+      "meknuc:fuel_rod_assembly_running"
+    ],
+    "subtitle": "subtitles.meknuc.fuel_rod_assembly_running"
   }
 }

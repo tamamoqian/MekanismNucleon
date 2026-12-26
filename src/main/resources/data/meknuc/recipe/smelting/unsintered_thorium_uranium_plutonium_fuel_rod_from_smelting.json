@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "meknuc:unsintered_thorium_uranium_plutonium_fuel_rod"
+  },
+  "result": {
+    "id": "meknuc:thorium_uranium_plutonium_fuel_rod"
+  },
+  "experience": 0.5,
+  "cookingtime": 200
+}

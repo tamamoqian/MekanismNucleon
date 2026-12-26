@@ -8,7 +8,6 @@ import meknuc.client.color.MeknucColorRainbowName;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -19,38 +18,91 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
 
     public static final int MAX_RADIATION = 100;
 
+    /** 燃料棒状态；每个状态现在是独立的物品，不再靠耐久度/进度条显示。 */
+    public enum State {
+        FRESH,
+        DEPLETED,
+        HOT
+    }
+
+    private final MeknucRodType fixedType;
+    private final State fixedState;
+
     public MeknucItemFuelRodBase(Properties properties) {
+        this(properties, null, null);
+    }
+
+    public MeknucItemFuelRodBase(Properties properties, MeknucRodType fixedType, State fixedState) {
         super(properties);
+        this.fixedType = fixedType;
+        this.fixedState = fixedState;
+    }
+
+    private static MeknucItemFuelRodBase rodOf(ItemStack stack) {
+        return stack.getItem() instanceof MeknucItemFuelRodBase rod ? rod : null;
     }
 
     public static MeknucRodType getRodType(ItemStack stack) {
+        MeknucItemFuelRodBase rod = rodOf(stack);
+        if (rod != null && rod.fixedType != null) {
+            return rod.fixedType;
+        }
         String id = stack.get(MeknucItems.ROD_TYPE.get());
         MeknucRodType type = id == null ? null : MeknucRodType.byId(id);
         return type == null ? MeknucRodType.VALUES[0] : type;
     }
 
+    /** 兼容旧共享物品组件；新独立物品直接读取自身固定状态。 */
     public static void setRodType(ItemStack stack, MeknucRodType type) {
         stack.set(MeknucItems.ROD_TYPE.get(), type.id());
     }
 
-    public static int getRadiation(ItemStack stack) {
+    public static State getState(ItemStack stack) {
+        MeknucItemFuelRodBase rod = rodOf(stack);
+        if (rod != null && rod.fixedState != null) {
+            return rod.fixedState;
+        }
+        if (Boolean.TRUE.equals(stack.get(MeknucItems.ROD_HOT.get()))) {
+            return State.HOT;
+        }
+        return legacyRadiation(stack) <= 0 ? State.DEPLETED : State.FRESH;
+    }
+
+    private static int legacyRadiation(ItemStack stack) {
         return stack.getOrDefault(MeknucItems.RADIATION.get(), MAX_RADIATION);
     }
 
+    public static int getRadiation(ItemStack stack) {
+        if (getState(stack) != State.FRESH) {
+            return 0;
+        }
+        MeknucItemFuelRodBase rod = rodOf(stack);
+        if (rod != null && rod.fixedState == State.FRESH) {
+            return stack.getOrDefault(MeknucItems.RADIATION.get(), MAX_RADIATION);
+        }
+        return legacyRadiation(stack);
+    }
+
+    /** 仅用于新燃料棒在 RTG 中的逐点消耗进度，不再显示耐久条。 */
     public static void setRadiation(ItemStack stack, int value) {
-        stack.set(MeknucItems.RADIATION.get(), value);
+        if (value >= MAX_RADIATION) {
+            stack.remove(MeknucItems.RADIATION.get());
+        } else {
+            stack.set(MeknucItems.RADIATION.get(), Math.max(0, value));
+        }
     }
 
     public static boolean isDepleted(ItemStack stack) {
-        return getRadiation(stack) <= 0;
+        State state = getState(stack);
+        return state == State.DEPLETED || state == State.HOT;
     }
 
     public static boolean isFull(ItemStack stack) {
-        return getRadiation(stack) >= MAX_RADIATION;
+        return getState(stack) == State.FRESH && getRadiation(stack) >= MAX_RADIATION;
     }
 
     public static boolean isHot(ItemStack stack) {
-        return Boolean.TRUE.equals(stack.get(MeknucItems.ROD_HOT.get()));
+        return getState(stack) == State.HOT;
     }
 
     public static boolean isInfinite(ItemStack stack) {
@@ -58,39 +110,41 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
     }
 
     public static void setHot(ItemStack stack, boolean hot) {
-        stack.set(MeknucItems.ROD_HOT.get(), hot);
+        if (hot) {
+            stack.set(MeknucItems.ROD_HOT.get(), true);
+        } else {
+            stack.remove(MeknucItems.ROD_HOT.get());
+        }
     }
 
     public static ItemStack freshStack(MeknucRodType type, int count) {
-        ItemStack stack = new ItemStack(MeknucItems.FUEL_ROD.get(), count);
-        setRodType(stack, type);
-        return stack;
+        return new ItemStack(MeknucItems.FRESH_FUEL_RODS.get(type).get(), count);
     }
 
     public static ItemStack depletedStack(MeknucRodType type, int count) {
-        ItemStack stack = freshStack(type, count);
-        setRadiation(stack, 0);
-        return stack;
+        return new ItemStack(MeknucItems.DEPLETED_FUEL_RODS.get(type).get(), count);
     }
 
     public static ItemStack hotStack(MeknucRodType type, int count) {
-        ItemStack stack = depletedStack(type, count);
-        setHot(stack, true);
-        return stack;
+        return new ItemStack(MeknucItems.HOT_FUEL_RODS.get(type).get(), count);
+    }
+
+    public static ItemStack unsinteredStack(MeknucRodType type, int count) {
+        return new ItemStack(MeknucItems.UNSINTERED_FUEL_RODS.get(type).get(), count);
     }
 
     public static float variantValue(ItemStack stack) {
-        int state = isHot(stack) ? 2 : isDepleted(stack) ? 1 : 0;
-        return getRodType(stack).ordinal() * 3 + state;
+        State state = getState(stack);
+        int value = state == State.HOT ? 2 : state == State.DEPLETED ? 1 : 0;
+        return getRodType(stack).ordinal() * 3 + value;
     }
 
     public static void appendTabVariants(CreativeModeTab.Output output) {
         for (MeknucRodType type : MeknucRodType.VALUES) {
             output.accept(freshStack(type, 1));
             output.accept(depletedStack(type, 1));
-            if (type.hasHotModel()) {
-                output.accept(hotStack(type, 1));
-            }
+            output.accept(hotStack(type, 1));
+            output.accept(unsinteredStack(type, 1));
         }
     }
 
@@ -99,6 +153,10 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
 
     @Override
     public Component getName(ItemStack stack) {
+        if (rodOf(stack) != null && rodOf(stack).fixedState != null) {
+            // 新独立物品使用自身注册名对应的语言键
+            return super.getName(stack);
+        }
         MeknucRodType type = getRodType(stack);
         if (type.isInfinite()) {
             return gradientName(Component.translatable("item.meknuc." + type.id()));
@@ -138,23 +196,10 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
         return result;
     }
 
+    /** 普通物品形式：不再显示燃料棒耐久/辐射进度条。 */
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return true;
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        if (isDepleted(stack)) {
-            return 13;
-        }
-        float ratio = Mth.clamp(getRadiation(stack) / (float) MAX_RADIATION, 0.0F, 1.0F);
-        return Math.round(ratio * 13.0F);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return isDepleted(stack) ? 0xFF3D3D : 0x7CFC00;
+        return false;
     }
 
     public static double getPowerPerTick(ItemStack stack) {

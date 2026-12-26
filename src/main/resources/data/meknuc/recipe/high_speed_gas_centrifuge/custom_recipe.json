@@ -1,0 +1,19 @@
+{
+  "type": "meknuc:high_speed_gas_centrifuge",
+  "input": {
+    "amount": 50,
+    "chemical": "mekanism:uranium_hexafluoride"
+  },
+  "outputs": [
+    {
+      "amount": 40,
+      "id": "meknuc:uranium_238_concentrated_gas"
+    },
+    {
+      "amount": 10,
+      "id": "meknuc:uranium_235_concentrated_gas"
+    }
+  ],
+  "duration": 1,
+  "energy": 1000
+}

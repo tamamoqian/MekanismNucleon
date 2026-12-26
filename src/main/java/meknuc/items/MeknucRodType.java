@@ -11,12 +11,7 @@ public enum MeknucRodType {
     URANIUM_235_PLUTONIUM_239("uranium_235_plutonium_239_fuel_rod", 30000, ReactorKind.PWR, ReactorKind.BWR),
     THORIUM_URANIUM_PLUTONIUM("thorium_uranium_plutonium_fuel_rod", 0),
     URANIUM_235_PLUTONIUM_239_ZIRCALOY("uranium_235_plutonium_239_zircaloy_fuel_rod", 0),
-    URANIUM_235_PLUTONIUM_239_CARBIDE("uranium_235_plutonium_239_carbide_fuel_rod", 0),
-    BRED_URANIUM_235_PLUTONIUM_239_ZIRCALOY("bred_uranium_235_plutonium_239_zircaloy_fuel_rod", 0),
-    BRED_HOT_URANIUM_235_PLUTONIUM_239_ZIRCALOY("bred_hot_uranium_235_plutonium_239_zircaloy_fuel_rod", 0),
-    BRED_URANIUM_235_PLUTONIUM_239_CARBIDE("bred_uranium_235_plutonium_239_carbide_fuel_rod", 0),
-    BRED_HOT_URANIUM_235_PLUTONIUM_239_CARBIDE("bred_hot_uranium_235_plutonium_239_carbide_fuel_rod", 0);
-
+    URANIUM_235_PLUTONIUM_239_CARBIDE("uranium_235_plutonium_239_carbide_fuel_rod", 0);
     public static final MeknucRodType[] VALUES = values();
 
     private final String id;

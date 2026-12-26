@@ -1,0 +1,17 @@
+{
+  "type": "mekanism:compressing",
+  "per_tick_usage": false,
+  "chemical_input": {
+    "amount": 200,
+    "chemical": "mekanism:hydrogen"
+  },
+  "item_input": {
+    "count": 1,
+    "item": "meknuc:uranium_235_dust"
+  },
+  "output": {
+    "count": 1,
+    "id": "meknuc:uranium_235_fuel_pellet"
+  }
+}
+

@@ -1,0 +1,11 @@
+{
+  "type": "mekanism:crystallizing",
+  "input": {
+    "amount": 250,
+    "chemical": "meknuc:uranium_238_concentrated_gas"
+  },
+  "output": {
+    "count": 1,
+    "id": "meknuc:uranium_238_dust"
+  }
+}

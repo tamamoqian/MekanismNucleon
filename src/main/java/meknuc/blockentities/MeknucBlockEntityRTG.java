@@ -5,6 +5,7 @@ import java.util.List;
 
 import meknuc.blocks.MeknucBlock;
 import meknuc.items.MeknucItemFuelRodBase;
+import meknuc.items.MeknucRodType;
 import meknuc.items.MeknucItems;
 import meknuc.Config;
 import meknuc.MeknucMachineSettings;
@@ -148,8 +149,8 @@ public class MeknucBlockEntityRTG extends TileEntityMekanism {
             for (int i = 0; i < operations; i++) {
                 int radiation = MeknucItemFuelRodBase.getRadiation(rod) - 1;
                 if (radiation <= 0) {
-                    ItemStack depleted = rod.copyWithCount(1);
-                    MeknucItemFuelRodBase.setRadiation(depleted, 0);
+                    MeknucRodType type = MeknucItemFuelRodBase.getRodType(rod);
+                    ItemStack depleted = MeknucItemFuelRodBase.depletedStack(type, 1);
                     if (outputSlot.insertItem(depleted, Action.SIMULATE, AutomationType.INTERNAL).isEmpty()) {
                         outputSlot.insertItem(depleted, Action.EXECUTE, AutomationType.INTERNAL);
                         fuelSlot.growStack(-1, Action.EXECUTE);

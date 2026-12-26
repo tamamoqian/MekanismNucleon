@@ -26,6 +26,7 @@ import meknuc.particle.MeknucParticleAcceleratorContainerTypes;
 import meknuc.particle.MeknucParticleAcceleratorMultiblock;
 import meknuc.particle.MeknucParticleAcceleratorRecipes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeSounds;
+import meknuc.fuelassembly.MeknucFuelRodAssemblySounds;
 import meknuc.particle.MeknucParticleAcceleratorSounds;
 import meknuc.particle.MeknucParticleAcceleratorTileEntityTypes;
 import meknuc.radiation.MeknucRadiationEvents;
@@ -174,6 +175,7 @@ public class Meknuc {
         MeknucPwrSounds.SOUND_EVENTS.register(modEventBus);
         MeknucParticleAcceleratorSounds.SOUND_EVENTS.register(modEventBus);
         MeknucHighSpeedGasCentrifugeSounds.SOUND_EVENTS.register(modEventBus);
+        MeknucFuelRodAssemblySounds.SOUND_EVENTS.register(modEventBus);
         MeknucParticleAcceleratorContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucParticleAcceleratorRecipes.RECIPE_TYPES.register(modEventBus);
         MeknucParticleAcceleratorRecipes.RECIPE_SERIALIZERS.register(modEventBus);
