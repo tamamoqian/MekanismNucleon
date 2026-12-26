@@ -53,6 +53,7 @@ import meknuc.items.MeknucItemIngotChrome;
 import meknuc.items.MeknucItemIngotThorium;
 import meknuc.items.MeknucItemIngotZircon;
 import meknuc.items.MeknucItemLeadBasedAlloyIngot;
+import meknuc.items.MeknucItemNeptunium237Dust;
 import meknuc.items.MeknucItemNeutroniumIngot;
 import meknuc.items.MeknucItemOreBeryllium;
 import meknuc.items.MeknucItemOreBoron;
@@ -229,6 +230,8 @@ public class MeknucItems {
             () -> new MeknucItemPlutonium239Dust(new Item.Properties()));
     public static final DeferredItem<MeknucItemPolonium210Dust> POLONIUM_210_DUST = register("polonium_210_dust",
             () -> new MeknucItemPolonium210Dust(new Item.Properties()));
+    public static final DeferredItem<MeknucItemNeptunium237Dust> NEPTUNIUM_237_DUST = register("neptunium_237_dust",
+            () -> new MeknucItemNeptunium237Dust(new Item.Properties()));
     public static final DeferredItem<MeknucItemPlutonium239FuelPellet> PLUTONIUM_239_FUEL_PELLET = register("plutonium_239_fuel_pellet",
             () -> new MeknucItemPlutonium239FuelPellet(new Item.Properties()));
     public static final DeferredItem<MeknucItemUranium235FuelPellet> URANIUM_235_FUEL_PELLET = register("uranium_235_fuel_pellet",

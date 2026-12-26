@@ -43,15 +43,56 @@ public class MeknucChemicals {
 
     public static final DeferredChemical<Chemical> NITRIC_ACID = CHEMICALS.register("nitric_acid",
           () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
-                    .tint(0xFFDECA38), 0xFFDECA38));
+                    .tint(0xFFE6DE9E), 0xFFE6DE9E));
 
-    public static final DeferredChemical<Chemical> PLUTONIUM_239 = CHEMICALS.register("plutonium_239",
-          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
-                    .tint(0xFF34637E), 0xFF34637E));
+    /** 乏铀-235燃料废液：颜色取自铀-235燃料芯块材质。 */
+    public static final DeferredChemical<Chemical> DEPLETED_URANIUM_235_FUEL_WASTE_LIQUID =
+          CHEMICALS.register("depleted_uranium_235_fuel_waste_liquid",
+                () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                      .tint(0xFF228C47), 0xFF228C47));
 
-    public static final DeferredChemical<Chemical> POLONIUM_210 = CHEMICALS.register("polonium_210",
+    /** 乏铀-235钍燃料废液：颜色取自铀-235钍混合燃料芯块材质。 */
+    public static final DeferredChemical<Chemical> DEPLETED_URANIUM_235_THORIUM_FUEL_WASTE_LIQUID =
+          CHEMICALS.register("depleted_uranium_235_thorium_fuel_waste_liquid",
+                () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                      .tint(0xFF187639), 0xFF187639));
+
+    /** 乏铀-235钚-239燃料废液：颜色取自铀-235钚-239混合燃料芯块材质。 */
+    public static final DeferredChemical<Chemical> DEPLETED_URANIUM_235_PLUTONIUM_239_FUEL_WASTE_LIQUID =
+          CHEMICALS.register("depleted_uranium_235_plutonium_239_fuel_waste_liquid",
+                () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                      .tint(0xFF438F54), 0xFF438F54));
+
+    /** 乏钍-铀-钚燃料废液：颜色取钍/铀/钚相关燃料材质平均色。 */
+    public static final DeferredChemical<Chemical> DEPLETED_THORIUM_URANIUM_PLUTONIUM_FUEL_WASTE_LIQUID =
+          CHEMICALS.register("depleted_thorium_uranium_plutonium_fuel_waste_liquid",
+                () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                      .tint(0xFF447842), 0xFF447842));
+
+    /** 裂变剩余物：独立放射性化学品。 */
+    public static final DeferredChemical<Chemical> FISSION_RESIDUE = CHEMICALS.register("fission_residue",
           () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
-                    .tint(0xFF1D8A96), 0xFF1D8A96));
+                .tint(0xFF3C4B3A), 0xFF3C4B3A));
+
+    /** 铯-137：深红色放射性化学品。 */
+    public static final DeferredChemical<Chemical> CESIUM_137 = CHEMICALS.register("cesium_137",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                .tint(0xFF8B0000), 0xFF8B0000));
+
+    /** 钍-232：颜色取自钍粉材质平均色。 */
+    public static final DeferredChemical<Chemical> THORIUM_232 = CHEMICALS.register("thorium_232",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                .tint(0xFF3B763D), 0xFF3B763D));
+
+    /** 铀-233：颜色取自铀-233粉材质平均色。 */
+    public static final DeferredChemical<Chemical> URANIUM_233 = CHEMICALS.register("uranium_233",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                .tint(0xFF44A45D), 0xFF44A45D));
+
+    /** 镎-237：深蓝色放射性化学品。 */
+    public static final DeferredChemical<Chemical> NEPTUNIUM_237 = CHEMICALS.register("neptunium_237",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                .tint(0xFF0B1D5E), 0xFF0B1D5E));
 
     public static final DeferredChemical<Chemical> ASTATINE_210 = CHEMICALS.register("astatine_210",
           () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)

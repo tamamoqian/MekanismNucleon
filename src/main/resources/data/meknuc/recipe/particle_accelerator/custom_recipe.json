@@ -1,0 +1,20 @@
+{
+  "type": "meknuc:particle_accelerator",
+  "mode": "acceleration",
+  "duration": 20,
+  "energy_per_tick": 1000000,
+  "input": {
+    "count": 1,
+    "id": "meknuc:neptunium_237_dust"
+  },
+  "chemical_inputs": [
+    {
+      "amount": 10,
+      "id": "meknuc:hot_neutron_plasma"
+    }
+  ],
+  "output": {
+    "count": 1,
+    "id": "meknuc:plutonium_239_dust"
+  }
+}

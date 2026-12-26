@@ -4,6 +4,9 @@ import java.util.List;
 
 import meknuc.Meknuc;
 import meknuc.ballmill.MeknucBallMillBlocks;
+import meknuc.newmachine.MeknucNewMachineBlocks;
+import meknuc.newmachine.MeknucNewMachineRecipe;
+import meknuc.newmachine.MeknucNewMachineRecipes;
 import meknuc.ballmill.MeknucBallMillRecipe;
 import meknuc.ballmill.MeknucBallMillRecipes;
 import meknuc.fuelassembly.MeknucFuelRodAssemblyBlocks;
@@ -54,6 +57,8 @@ public class MeknucJEIPlugin implements IModPlugin {
               MeknucRecipeViewerTypes.BALL_MILL));
         registration.addRecipeCategories(new MeknucFuelRodAssemblyJEICategory(helper,
               helper.createDrawableItemStack(new ItemStack(MeknucFuelRodAssemblyBlocks.FUEL_ROD_ASSEMBLY_MACHINE.asItem()))));
+        registration.addRecipeCategories(new MeknucNewMachineJEICategory(helper,
+              helper.createDrawableItemStack(new ItemStack(MeknucNewMachineBlocks.NEW_MACHINE.asItem()))));
     }
 
     @Override
@@ -95,6 +100,7 @@ public class MeknucJEIPlugin implements IModPlugin {
                 Meknuc.LOGGER.info("Registering {} ball mill recipes with JEI", ballMillRecipes.size());
                 registration.addRecipes(MeknucBallMillJEICategory.RECIPE_TYPE, ballMillRecipes);
             }
+            MeknucNewMachineJEICategory.registerRecipes(registration, minecraft.level.getRecipeManager());
             List<MeknucFuelRodAssemblyRecipe> assemblyRecipes = minecraft.level.getRecipeManager()
                   .getAllRecipesFor(MeknucFuelRodAssemblyRecipes.RECIPE_TYPE.get())
                   .stream().map(RecipeHolder::value).toList();
@@ -135,6 +141,8 @@ public class MeknucJEIPlugin implements IModPlugin {
               MeknucBallMillBlocks.BALL_MILL);
         registration.addRecipeCatalysts(MeknucFuelRodAssemblyJEICategory.RECIPE_TYPE,
               MeknucFuelRodAssemblyBlocks.FUEL_ROD_ASSEMBLY_MACHINE);
+        registration.addRecipeCatalysts(MeknucNewMachineJEICategory.RECIPE_TYPE,
+              MeknucNewMachineBlocks.NEW_MACHINE);
     }
 
     private static ItemStack fuelRodIcon() {

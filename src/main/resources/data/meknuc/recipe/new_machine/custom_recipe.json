@@ -1,0 +1,29 @@
+{
+  "type": "meknuc:new_machine",
+  "item_inputs": [
+    {
+      "count": 1,
+      "item": "meknuc:uranium_235_mox_fuel_rod_depleted"
+    }
+  ],
+  "chemical_inputs": [
+    {
+      "amount": 500,
+      "chemical": "meknuc:nitric_acid"
+    }
+  ],
+  "item_outputs": [
+    {
+      "count": 1,
+      "id": "meknuc:empty_fuel_unit"
+    }
+  ],
+  "chemical_outputs": [
+    {
+      "amount": 1000,
+      "id": "meknuc:depleted_uranium_235_fuel_waste_liquid"
+    }
+  ],
+  "duration": 500,
+  "energy": 1000
+}

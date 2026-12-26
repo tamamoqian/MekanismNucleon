@@ -31,6 +31,8 @@ import mekanism.client.gui.element.tab.window.GuiTransporterConfigTab;
 import mekanism.client.render.MekanismRenderer;
 import mekanism.common.inventory.container.slot.ContainerSlotType;
 import mekanism.common.inventory.container.slot.InventoryContainerSlot;
+import mekanism.common.inventory.slot.chemical.ChemicalInventorySlot;
+import mekanism.common.inventory.slot.FluidInventorySlot;
 import mekanism.client.gui.tooltip.TooltipUtils;
 import mekanism.client.recipe_viewer.interfaces.IRecipeViewerRecipeArea;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
@@ -363,6 +365,29 @@ public final class MekGuiRuntime {
               || type.equals("buffer") || type.startsWith("container_");
     }
 
+    /** 同一 input/output 列表中同时存在物品槽和化学品容器槽时，按布局模块类型选择对应类别。 */
+    private static List<Slot> selectSlotPool(Module m, List<Slot> base) {
+        String type = m.type == null ? "" : m.type;
+        boolean wantChemical = type.contains("chemical") || type.contains("gas");
+        boolean wantFluid = type.contains("fluid");
+        boolean wantItem = type.equals("item_input") || type.equals("item_output") || type.equals("item_slot");
+        if (!wantChemical && !wantFluid && !wantItem) {
+            return base;
+        }
+        List<Slot> filtered = new ArrayList<>();
+        for (Slot slot : base) {
+            boolean isChemical = slot instanceof InventoryContainerSlot ics
+                  && ics.getInventorySlot() instanceof ChemicalInventorySlot;
+            boolean isFluid = slot instanceof InventoryContainerSlot ics
+                  && ics.getInventorySlot() instanceof FluidInventorySlot;
+            boolean match = wantChemical ? isChemical : wantFluid ? isFluid : (!isChemical && !isFluid);
+            if (match) {
+                filtered.add(slot);
+            }
+        }
+        return filtered.isEmpty() ? base : filtered;
+    }
+
     private static Slot pickSlot(Module m, List<Slot> inputs, List<Slot> outputs, List<Slot> others, Set<Slot> mapped) {
         String binding = m.binding == null ? "" : m.binding.trim();
         String prefix = binding;
@@ -380,9 +405,9 @@ public final class MekGuiRuntime {
         }
         List<Slot> pool = null;
         if (prefix.equals("input")) {
-            pool = inputs;
+            pool = selectSlotPool(m, inputs);
         } else if (prefix.equals("output")) {
-            pool = outputs;
+            pool = selectSlotPool(m, outputs);
         } else if (prefix.startsWith("buffer")) {
             // 兼容编辑器旧默认绑定：容器填装/倒空槽属于输入/输出槽，而不是内部缓存槽
             if (m.type != null && m.type.startsWith("container_")) {

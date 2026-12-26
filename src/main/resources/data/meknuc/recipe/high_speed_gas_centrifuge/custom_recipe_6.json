@@ -1,0 +1,23 @@
+{
+  "type": "meknuc:high_speed_gas_centrifuge",
+  "duration": 1,
+  "energy": 1000,
+  "input": {
+    "amount": 100,
+    "chemical": "meknuc:fission_residue"
+  },
+  "outputs": [
+    {
+      "amount": 40,
+      "id": "meknuc:neptunium_237"
+    },
+    {
+      "amount": 30,
+      "id": "meknuc:technetium_99"
+    },
+    {
+      "amount": 30,
+      "id": "meknuc:cesium_137"
+    }
+  ]
+}

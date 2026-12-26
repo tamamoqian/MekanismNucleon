@@ -29,7 +29,7 @@ import net.minecraft.world.item.crafting.RecipeType;
  *   "input": {"chemical": "meknuc:uranyl_nitrate_fission_residue_mixture", "amount": 1000},
  *   "outputs": [
  *     {"id": "meknuc:uranium", "amount": 500},
- *     {"id": "meknuc:plutonium_239", "amount": 200}
+ *     {"id": "mekanism:plutonium", "amount": 200}
  *   ]
  * }
  * }</pre>

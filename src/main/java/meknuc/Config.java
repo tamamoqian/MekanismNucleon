@@ -32,6 +32,7 @@ public class Config {
     public static final ModConfigSpec.DoubleValue URANIUM_235_DUST_RADIATION;
     /** 钋-210 粉：1 μSv。 */
     public static final ModConfigSpec.DoubleValue POLONIUM_210_DUST_RADIATION;
+    public static final ModConfigSpec.DoubleValue NEPTUNIUM_237_DUST_RADIATION;
 
     /** 钚-239 燃料芯块：23 mSv。 */
     public static final ModConfigSpec.DoubleValue PLUTONIUM_239_FUEL_PELLET_RADIATION;
@@ -88,6 +89,10 @@ public class Config {
         POLONIUM_210_DUST_RADIATION = BUILDER
               .comment("钋-210 粉：1 μSv/tick（= 1.0E-6 Sv/tick ≈ 2.0E-5 Sv/s）。")
               .defineInRange("polonium210", 1.0E-6D, 0.0D, 100.0D);
+
+        NEPTUNIUM_237_DUST_RADIATION = BUILDER
+              .comment("镎-237 粉：10 mSv/tick（= 0.01 Sv/tick ≈ 0.2 Sv/s）。")
+              .defineInRange("neptunium237", 0.01D, 0.0D, 100.0D);
 
         BUILDER.pop();
 

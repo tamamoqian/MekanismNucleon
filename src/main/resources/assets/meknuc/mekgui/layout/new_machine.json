@@ -1,0 +1,104 @@
+{
+  "format": "mekgui/v1",
+  "machine": "meknuc:new_machine",
+  "displayName": "乏燃料处置室",
+  "width": 176,
+  "height": 180,
+  "baseTexture": "mekanism:gui/base.png",
+  "modules": [
+    {
+      "type": "text",
+      "label": "文本框",
+      "x": 48,
+      "y": 5,
+      "w": 58,
+      "h": 10,
+      "binding": "",
+      "texture": "",
+      "text": "乏燃料处置室",
+      "color": "#3BFB98"
+    },
+    {
+      "type": "energy",
+      "label": "能量条",
+      "x": 4,
+      "y": 14,
+      "w": 4,
+      "h": 52,
+      "binding": "",
+      "texture": "mekanism:gui/bar/vertical_power.png"
+    },
+    {
+      "type": "progress",
+      "label": "进度条",
+      "x": 64,
+      "y": 42,
+      "w": 48,
+      "h": 8,
+      "binding": "",
+      "texture": "mekanism:gui/progress/large_right.png",
+      "progressType": "LARGE_RIGHT",
+      "autoProgress": true
+    },
+    {
+      "type": "item_input",
+      "label": "物品输入槽",
+      "x": 38,
+      "y": 20,
+      "w": 18,
+      "h": 18,
+      "binding": "input:0",
+      "texture": "mekanism:gui/slot/input.png"
+    },
+    {
+      "type": "item_output",
+      "label": "物品输出槽",
+      "x": 118,
+      "y": 20,
+      "w": 18,
+      "h": 18,
+      "binding": "output:0",
+      "texture": "mekanism:gui/slot/output.png"
+    },
+    {
+      "type": "buffer_chemical",
+      "label": "化学品输入仓",
+      "x": 16,
+      "y": 14,
+      "w": 16,
+      "h": 56,
+      "binding": "input:0",
+      "texture": "mekanism:gui/gauge/standard.png"
+    },
+    {
+      "type": "container_chemical_fill",
+      "label": "化学品容器输入槽（填装）",
+      "x": 16,
+      "y": 72,
+      "w": 18,
+      "h": 18,
+      "binding": "input:0",
+      "texture": "mekanism:gui/slot/normal.png"
+    },
+    {
+      "type": "buffer_chemical",
+      "label": "化学品输出仓",
+      "x": 138,
+      "y": 14,
+      "w": 16,
+      "h": 56,
+      "binding": "output:0",
+      "texture": "mekanism:gui/gauge/standard.png"
+    },
+    {
+      "type": "container_chemical_drain",
+      "label": "化学品容器输出槽（倒空）",
+      "x": 138,
+      "y": 72,
+      "w": 18,
+      "h": 18,
+      "binding": "output:0",
+      "texture": "mekanism:gui/slot/normal.png"
+    }
+  ]
+}

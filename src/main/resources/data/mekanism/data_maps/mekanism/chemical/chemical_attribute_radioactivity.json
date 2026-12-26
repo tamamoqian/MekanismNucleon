@@ -1,0 +1,37 @@
+{
+  "values": {
+    "meknuc:depleted_uranium_235_fuel_waste_liquid": {
+      "radioactivity": 0.01
+    },
+    "meknuc:depleted_uranium_235_thorium_fuel_waste_liquid": {
+      "radioactivity": 0.01
+    },
+    "meknuc:depleted_uranium_235_plutonium_239_fuel_waste_liquid": {
+      "radioactivity": 0.01
+    },
+    "meknuc:depleted_thorium_uranium_plutonium_fuel_waste_liquid": {
+      "radioactivity": 0.01
+    },
+    "meknuc:fission_residue": {
+      "radioactivity": 0.01
+    },
+    "meknuc:cesium_137": {
+      "radioactivity": 0.01
+    },
+    "meknuc:thorium_232": {
+      "radioactivity": 0.01
+    },
+    "meknuc:uranium_233": {
+      "radioactivity": 0.01
+    },
+    "meknuc:neptunium_237": {
+      "radioactivity": 0.01
+    },
+    "meknuc:technetium_99": {
+      "radioactivity": 0.01
+    },
+    "meknuc:astatine_210": {
+      "radioactivity": 0.01
+    }
+  }
+}

@@ -2,6 +2,7 @@ package meknuc.centrifuge;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import meknuc.MeknucClient;
 import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
@@ -12,6 +13,7 @@ import mekanism.api.Upgrade;
 import mekanism.api.chemical.BasicChemicalTank;
 import mekanism.api.chemical.ChemicalStack;
 import mekanism.api.chemical.IChemicalTank;
+import mekanism.api.chemical.IChemicalHandler;
 import mekanism.api.chemical.attribute.ChemicalAttributeValidator;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.inventory.IInventorySlot;
@@ -99,6 +101,7 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
     private long clientEnergyUsed;
     private MeknucHighSpeedGasCentrifugeRecipe currentRecipe;
     private RecipeManager recipeManager;
+    private List<RecipeHolder<MeknucHighSpeedGasCentrifugeRecipe>> cachedRecipeHolders = List.of();
     private List<MeknucHighSpeedGasCentrifugeRecipe> cachedRecipes = List.of();
 
     public TileEntityHighSpeedGasCentrifuge(BlockPos pos, BlockState state) {
@@ -120,6 +123,8 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
                   new ChemicalSlotInfo(false, true, outputTank1, outputTank2, outputTank3));
             chemicalConfig.addSlotInfo(DataType.OUTPUT_1, new ChemicalSlotInfo(false, true, outputTank1));
             chemicalConfig.addSlotInfo(DataType.OUTPUT_2, new ChemicalSlotInfo(false, true, outputTank2));
+            // 用 Mekanism 原生黄色 EXTRA 类型作为“输出（3）”，绑定第三个内部化学品缓存罐。
+            chemicalConfig.addSlotInfo(DataType.EXTRA, new ChemicalSlotInfo(false, true, outputTank3));
             chemicalConfig.addSlotInfo(DataType.INPUT_OUTPUT,
                   new ChemicalSlotInfo(true, true, inputTank, outputTank1, outputTank2, outputTank3));
         }
@@ -215,6 +220,7 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
         if (ejectorComponent != null) {
             ejectorComponent.tickServer();
         }
+        ejectExtraOutput();
         energySlot.fillContainerOrConvert();
         inputSlot.fillTank();
         outputSlot1.drainTank();
@@ -337,15 +343,40 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
         return sendUpdatePacket;
     }
 
+    /** EXTRA 在 Mekanism 中默认不是可输出类型，这里为“输出（3）”补上向相邻方块自动输出。 */
+    private void ejectExtraOutput() {
+        if (level == null || outputTank3 == null || outputTank3.isEmpty()) return;
+        ConfigInfo chemicalConfig = configComponent.getConfig(TransmissionType.CHEMICAL);
+        if (chemicalConfig == null || !chemicalConfig.isEjecting()) return;
+        for (Map.Entry<RelativeSide, DataType> entry : chemicalConfig.getSideConfig()) {
+            if (entry.getValue() != DataType.EXTRA) continue;
+            Direction direction = entry.getKey().getDirection(getDirection());
+            BlockPos targetPos = getBlockPos().relative(direction);
+            IChemicalHandler handler = level.getCapability(Capabilities.CHEMICAL.block(), targetPos, direction.getOpposite());
+            if (handler == null) continue;
+            ChemicalStack stack = outputTank3.getStack();
+            if (stack.isEmpty()) return;
+            ChemicalStack remainder = handler.insertChemical(stack.copy(), Action.EXECUTE);
+            long inserted = stack.getAmount() - remainder.getAmount();
+            if (inserted > 0L) {
+                outputTank3.extract(inserted, Action.EXECUTE, AutomationType.INTERNAL);
+            }
+        }
+    }
+
     private List<MeknucHighSpeedGasCentrifugeRecipe> getCachedRecipes() {
         if (level == null) {
             return List.of();
         }
         RecipeManager manager = level.getRecipeManager();
-        if (manager != recipeManager) {
+        // RecipeManager 在 /reload 后可能复用同一实例，但 RecipeHolder 列表会变化；
+        // 必须同时比较 holder 列表，否则机器会继续使用旧配方。
+        List<RecipeHolder<MeknucHighSpeedGasCentrifugeRecipe>> holders =
+              List.copyOf(manager.getAllRecipesFor(MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPE.get()));
+        if (manager != recipeManager || !holders.equals(cachedRecipeHolders)) {
             recipeManager = manager;
-            cachedRecipes = manager.getAllRecipesFor(MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPE.get())
-                  .stream().map(RecipeHolder::value).toList();
+            cachedRecipeHolders = holders;
+            cachedRecipes = holders.stream().map(RecipeHolder::value).toList();
         }
         return cachedRecipes;
     }

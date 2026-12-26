@@ -1,0 +1,23 @@
+{
+  "type": "meknuc:high_speed_gas_centrifuge",
+  "duration": 1,
+  "energy": 1000,
+  "input": {
+    "amount": 100,
+    "chemical": "meknuc:depleted_uranium_235_plutonium_239_fuel_waste_liquid"
+  },
+  "outputs": [
+    {
+      "amount": 50,
+      "id": "meknuc:uranium_238_concentrated_gas"
+    },
+    {
+      "amount": 5,
+      "id": "mekanism:plutonium"
+    },
+    {
+      "amount": 45,
+      "id": "meknuc:fission_residue"
+    }
+  ]
+}

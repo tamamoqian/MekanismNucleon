@@ -3,6 +3,8 @@ package meknuc.client;
 import mekanism.client.ClientRegistrationUtil;
 import meknuc.Meknuc;
 import meknuc.ballmill.MeknucBallMillContainerTypes;
+import meknuc.client.gui.MeknucNewMachineGui;
+import meknuc.newmachine.MeknucNewMachineContainerTypes;
 import meknuc.client.gui.MeknucBallMillGui;
 import meknuc.fuelassembly.MeknucFuelRodAssemblyContainerTypes;
 import meknuc.client.gui.MeknucFuelRodAssemblyGui;
@@ -60,5 +62,7 @@ public class MeknucClientRegistration {
               MeknucBallMillGui::new);
         ClientRegistrationUtil.registerScreen(event, MeknucFuelRodAssemblyContainerTypes.FUEL_ROD_ASSEMBLY_MACHINE,
               MeknucFuelRodAssemblyGui::new);
+        ClientRegistrationUtil.registerScreen(event, MeknucNewMachineContainerTypes.NEW_MACHINE,
+              MeknucNewMachineGui::new);
     }
 }

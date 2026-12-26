@@ -18,6 +18,10 @@ import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeContainerTypes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipes;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeTileEntityTypes;
 import meknuc.items.MeknucItems;
+import meknuc.newmachine.MeknucNewMachineBlocks;
+import meknuc.newmachine.MeknucNewMachineContainerTypes;
+import meknuc.newmachine.MeknucNewMachineRecipes;
+import meknuc.newmachine.MeknucNewMachineTileEntityTypes;
 import meknuc.menu.MeknucMenuTypes;
 import meknuc.modules.MeknucModules;
 import meknuc.modules.MeknucSuitModuleEvents;
@@ -111,6 +115,7 @@ public class Meknuc {
                 MeknucHighSpeedGasCentrifugeBlocks.addTabBlocks(output);
                 MeknucBallMillBlocks.addTabBlocks(output);
                 MeknucFuelRodAssemblyBlocks.addTabBlocks(output);
+                MeknucNewMachineBlocks.addTabBlocks(output);
             }).build());
 
     public Meknuc(IEventBus modEventBus, ModContainer modContainer) {
@@ -168,6 +173,11 @@ public class Meknuc {
         MeknucFuelRodAssemblyContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucFuelRodAssemblyRecipes.RECIPE_TYPES.register(modEventBus);
         MeknucFuelRodAssemblyRecipes.RECIPE_SERIALIZERS.register(modEventBus);
+        MeknucNewMachineBlocks.BLOCKS.register(modEventBus);
+        MeknucNewMachineTileEntityTypes.TILE_ENTITY_TYPES.register(modEventBus);
+        MeknucNewMachineContainerTypes.CONTAINER_TYPES.register(modEventBus);
+        MeknucNewMachineRecipes.RECIPE_TYPES.register(modEventBus);
+        MeknucNewMachineRecipes.RECIPE_SERIALIZERS.register(modEventBus);
         MeknucMenuTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucSpentFuelPoolContainerTypes.CONTAINER_TYPES.register(modEventBus);
         MeknucWasteStorageContainerTypes.CONTAINER_TYPES.register(modEventBus);
@@ -205,5 +215,31 @@ public class Meknuc {
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         LOGGER.info("HELLO from server starting");
+        initializeFtbUltimineCompat(event.getServer());
+    }
+
+    /**
+     * FTB Ultimine 只在 Architectury 的 SERVER_BEFORE_START 事件中初始化 cachedDataMap。
+     * 该事件在部分 NeoForge/Architectury 组合下可能没有送达，导致玩家 tick 时 NPE。
+     * 在 NeoForge 的 ServerStartingEvent 中补做一次初始化，不影响正常已初始化的情况。
+     */
+    private static void initializeFtbUltimineCompat(net.minecraft.server.MinecraftServer server) {
+        try {
+            Class<?> clazz = Class.forName("dev.ftb.mods.ftbultimine.FTBUltimine");
+            Object instance = clazz.getMethod("getInstance").invoke(null);
+            if (instance == null) return;
+            java.lang.reflect.Field mapField = clazz.getDeclaredField("cachedDataMap");
+            mapField.setAccessible(true);
+            if (mapField.get(instance) == null) {
+                java.lang.reflect.Method start = clazz.getDeclaredMethod("serverStarting", net.minecraft.server.MinecraftServer.class);
+                start.setAccessible(true);
+                start.invoke(instance, server);
+                LOGGER.info("Initialized FTB Ultimine server data through Meknuc compatibility hook");
+            }
+        } catch (ClassNotFoundException ignored) {
+            // FTB Ultimine 未安装
+        } catch (Throwable throwable) {
+            LOGGER.warn("Could not initialize FTB Ultimine compatibility hook", throwable);
+        }
     }
 }
