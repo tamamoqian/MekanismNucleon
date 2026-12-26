@@ -4,5 +4,14 @@
       "meknuc:spent_fuel_pool_geiger"
     ],
     "subtitle": "subtitles.meknuc.spent_fuel_pool_geiger"
+  },
+  "tile.machine.high_speed_gas_centrifuge_running": {
+    "sounds": [
+      {
+        "name": "meknuc:high_speed_gas_centrifuge_running",
+        "stream": false
+      }
+    ],
+    "subtitle": "subtitles.meknuc.high_speed_gas_centrifuge_running"
   }
 }

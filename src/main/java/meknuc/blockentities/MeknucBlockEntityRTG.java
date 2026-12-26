@@ -7,6 +7,7 @@ import meknuc.blocks.MeknucBlock;
 import meknuc.items.MeknucItemFuelRodBase;
 import meknuc.items.MeknucItems;
 import meknuc.Config;
+import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -38,7 +39,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class MeknucBlockEntityRTG extends TileEntityMekanism {
 
-    public static final long CAPACITY = 120_000L;
+    public static final long DEFAULT_CAPACITY = 120_000L;
+    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”写入 jar 后覆盖。 */
+    public static long CAPACITY = MeknucMachineSettings.energyCapacity("radioisotope_thermoelectric_generator", DEFAULT_CAPACITY);
     public static final long MIN_RATE_PER_SECOND = 1L;
     public static final long MAX_RATE_PER_SECOND = 24000L;
     public static final long HOT_RATE_PER_SECOND = 36000L;

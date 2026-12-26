@@ -129,6 +129,16 @@ public class MeknucChemicals {
 
     public static final DeferredChemical<Chemical> URANIUM_238 = CHEMICALS.registerInfuse("uranium_238", 0xFF25AE57);
 
+    /** 铀-235浓缩气：气态化学品，颜色取自铀-235粉材质平均色。 */
+    public static final DeferredChemical<Chemical> URANIUM_235_CONCENTRATED_GAS = CHEMICALS.register("uranium_235_concentrated_gas",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                    .tint(0xFF27904D), 0xFF27904D));
+
+    /** 铀-238浓缩气：气态化学品，颜色取自铀-238粉材质平均色。 */
+    public static final DeferredChemical<Chemical> URANIUM_238_CONCENTRATED_GAS = CHEMICALS.register("uranium_238_concentrated_gas",
+          () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)
+                    .tint(0xFF24783C), 0xFF24783C));
+
 
     public static final DeferredChemical<Chemical> DIRTY_BERYLLIUM = CHEMICALS.register("dirty_beryllium",
           () -> ChemicalUtil.chemical(ChemicalBuilder.builder(MeknucChemicals.WATER_TEXTURE)

@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "meknuc:uranium_235_concentrated_gas",
+    "meknuc:uranium_238_concentrated_gas"
+  ]
+}

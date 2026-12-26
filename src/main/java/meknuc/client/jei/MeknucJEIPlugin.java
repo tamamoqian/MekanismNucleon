@@ -49,9 +49,9 @@ public class MeknucJEIPlugin implements IModPlugin {
               helper.createDrawable(ResourceLocation.fromNamespaceAndPath(Meknuc.MOD_ID,
                     "textures/jei/particle_accelerator.png"), 0, 0, 16, 16)));
         registration.addRecipeCategories(new MeknucHighSpeedGasCentrifugeJEICategory(helper,
-              helper.createDrawableItemStack(new ItemStack(MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE.asItem()))));
+              MeknucRecipeViewerTypes.HIGH_SPEED_GAS_CENTRIFUGE));
         registration.addRecipeCategories(new MeknucBallMillJEICategory(helper,
-              helper.createDrawableItemStack(new ItemStack(MeknucBallMillBlocks.BALL_MILL.asItem()))));
+              MeknucRecipeViewerTypes.BALL_MILL));
         registration.addRecipeCategories(new MeknucFuelRodAssemblyJEICategory(helper,
               helper.createDrawableItemStack(new ItemStack(MeknucFuelRodAssemblyBlocks.FUEL_ROD_ASSEMBLY_MACHINE.asItem()))));
     }
@@ -79,18 +79,16 @@ public class MeknucJEIPlugin implements IModPlugin {
                 Meknuc.LOGGER.info("Registering {} particle accelerator recipes with JEI", acceleratorRecipes.size());
                 registration.addRecipes(MeknucParticleAcceleratorJEICategory.RECIPE_TYPE, acceleratorRecipes);
             }
-            List<MeknucHighSpeedGasCentrifugeRecipe> centrifugeRecipes = minecraft.level.getRecipeManager()
-                  .getAllRecipesFor(MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPE.get())
-                  .stream().map(RecipeHolder::value).toList();
+            List<RecipeHolder<MeknucHighSpeedGasCentrifugeRecipe>> centrifugeRecipes = minecraft.level.getRecipeManager()
+                  .getAllRecipesFor(MeknucHighSpeedGasCentrifugeRecipes.RECIPE_TYPE.get());
             if (centrifugeRecipes.isEmpty()) {
                 Meknuc.LOGGER.warn("No meknuc:high_speed_gas_centrifuge recipes were found, JEI will not show any high-speed gas centrifuge recipes");
             } else {
                 Meknuc.LOGGER.info("Registering {} high-speed gas centrifuge recipes with JEI", centrifugeRecipes.size());
                 registration.addRecipes(MeknucHighSpeedGasCentrifugeJEICategory.RECIPE_TYPE, centrifugeRecipes);
             }
-            List<MeknucBallMillRecipe> ballMillRecipes = minecraft.level.getRecipeManager()
-                  .getAllRecipesFor(MeknucBallMillRecipes.RECIPE_TYPE.get())
-                  .stream().map(RecipeHolder::value).toList();
+            List<RecipeHolder<MeknucBallMillRecipe>> ballMillRecipes = minecraft.level.getRecipeManager()
+                  .getAllRecipesFor(MeknucBallMillRecipes.RECIPE_TYPE.get());
             if (ballMillRecipes.isEmpty()) {
                 Meknuc.LOGGER.warn("No meknuc:ball_mill recipes were found, JEI will not show any ball mill recipes");
             } else {

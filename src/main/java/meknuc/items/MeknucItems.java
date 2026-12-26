@@ -59,7 +59,13 @@ import meknuc.items.MeknucItemOreThorium;
 import meknuc.items.MeknucItemOreZircon;
 import meknuc.items.MeknucItemPlutonium239Dust;
 import meknuc.items.MeknucItemPolonium210Dust;
+import meknuc.items.MeknucItemPlutonium239FuelPellet;
 import meknuc.items.MeknucItemRadiationControlCircuit;
+import meknuc.items.MeknucItemUranium235FuelPellet;
+import meknuc.items.MeknucItemUranium235OxideFuelPellet;
+import meknuc.items.MeknucItemUranium235Plutonium239CarbideFuelPellet;
+import meknuc.items.MeknucItemUranium235Plutonium239FuelPellet;
+import meknuc.items.MeknucItemUranium235ThoriumFuelPellet;
 import meknuc.items.MeknucItemRadiationResistantHighStrengthAlloyIngot;
 import meknuc.items.MeknucItemRutheniumDust;
 import meknuc.items.MeknucItemStainlessSteelDust;
@@ -200,6 +206,18 @@ public class MeknucItems {
             () -> new MeknucItemPlutonium239Dust(new Item.Properties()));
     public static final DeferredItem<MeknucItemPolonium210Dust> POLONIUM_210_DUST = register("polonium_210_dust",
             () -> new MeknucItemPolonium210Dust(new Item.Properties()));
+    public static final DeferredItem<MeknucItemPlutonium239FuelPellet> PLUTONIUM_239_FUEL_PELLET = register("plutonium_239_fuel_pellet",
+            () -> new MeknucItemPlutonium239FuelPellet(new Item.Properties()));
+    public static final DeferredItem<MeknucItemUranium235FuelPellet> URANIUM_235_FUEL_PELLET = register("uranium_235_fuel_pellet",
+            () -> new MeknucItemUranium235FuelPellet(new Item.Properties()));
+    public static final DeferredItem<MeknucItemUranium235OxideFuelPellet> URANIUM_235_OXIDE_FUEL_PELLET = register("uranium_235_oxide_fuel_pellet",
+            () -> new MeknucItemUranium235OxideFuelPellet(new Item.Properties()));
+    public static final DeferredItem<MeknucItemUranium235Plutonium239FuelPellet> URANIUM_235_PLUTONIUM_239_FUEL_PELLET = register("uranium_235_plutonium_239_fuel_pellet",
+            () -> new MeknucItemUranium235Plutonium239FuelPellet(new Item.Properties()));
+    public static final DeferredItem<MeknucItemUranium235Plutonium239CarbideFuelPellet> URANIUM_235_PLUTONIUM_239_CARBIDE_FUEL_PELLET = register("uranium_235_plutonium_239_carbide_fuel_pellet",
+            () -> new MeknucItemUranium235Plutonium239CarbideFuelPellet(new Item.Properties()));
+    public static final DeferredItem<MeknucItemUranium235ThoriumFuelPellet> URANIUM_235_THORIUM_FUEL_PELLET = register("uranium_235_thorium_fuel_pellet",
+            () -> new MeknucItemUranium235ThoriumFuelPellet(new Item.Properties()));
     public static final DeferredItem<MeknucItemRadiationControlCircuit> RADIATION_CONTROL_CIRCUIT = register("radiation_control_circuit",
             () -> new MeknucItemRadiationControlCircuit(new Item.Properties()));
     public static final DeferredItem<MeknucItemRadiationResistantHighStrengthAlloyIngot> RADIATION_RESISTANT_HIGH_STRENGTH_ALLOY_INGOT = register("radiation_resistant_high_strength_alloy_ingot",

@@ -52,7 +52,12 @@ public final class MeknucHighSpeedGasCentrifugeRecipe extends ChemicalToChemical
     public static final MapCodec<MeknucHighSpeedGasCentrifugeRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
           instance.group(
                 ChemicalStackIngredient.CODEC.fieldOf("input").forGetter(MeknucHighSpeedGasCentrifugeRecipe::getInput),
-                OUTPUTS_CODEC.fieldOf("outputs").forGetter(MeknucHighSpeedGasCentrifugeRecipe::outputs)
+                OUTPUTS_CODEC.fieldOf("outputs").forGetter(MeknucHighSpeedGasCentrifugeRecipe::outputs),
+                Codec.INT.optionalFieldOf("duration", 100).forGetter(MeknucHighSpeedGasCentrifugeRecipe::duration),
+                Codec.LONG.optionalFieldOf("energy", 2000L).forGetter(MeknucHighSpeedGasCentrifugeRecipe::energy),
+                Codec.INT.optionalFieldOf("input_slot", 0).forGetter(MeknucHighSpeedGasCentrifugeRecipe::inputSlot),
+                Codec.INT.listOf().optionalFieldOf("output_slots", List.of())
+                      .forGetter(MeknucHighSpeedGasCentrifugeRecipe::outputSlots)
           ).apply(instance, MeknucHighSpeedGasCentrifugeRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MeknucHighSpeedGasCentrifugeRecipe> STREAM_CODEC = StreamCodec.of(
@@ -62,6 +67,13 @@ public final class MeknucHighSpeedGasCentrifugeRecipe extends ChemicalToChemical
               for (ChemicalStack output : recipe.outputs) {
                   ChemicalStack.STREAM_CODEC.encode(buffer, output);
               }
+              buffer.writeVarInt(recipe.duration);
+              buffer.writeVarLong(recipe.energy);
+              buffer.writeVarInt(recipe.inputSlot);
+              buffer.writeVarInt(recipe.outputSlots.size());
+              for (int slot : recipe.outputSlots) {
+                  buffer.writeVarInt(slot);
+              }
           },
           buffer -> {
               ChemicalStackIngredient input = ChemicalStackIngredient.STREAM_CODEC.decode(buffer);
@@ -70,14 +82,36 @@ public final class MeknucHighSpeedGasCentrifugeRecipe extends ChemicalToChemical
               for (int i = 0; i < outputCount; i++) {
                   outputs.add(ChemicalStack.STREAM_CODEC.decode(buffer));
               }
-              return new MeknucHighSpeedGasCentrifugeRecipe(input, outputs);
+              int duration = buffer.readVarInt();
+              long energy = buffer.readVarLong();
+              int inputSlot = buffer.readVarInt();
+              int slotCount = buffer.readVarInt();
+              List<Integer> outputSlots = new ArrayList<>(slotCount);
+              for (int i = 0; i < slotCount; i++) {
+                  outputSlots.add(buffer.readVarInt());
+              }
+              return new MeknucHighSpeedGasCentrifugeRecipe(input, outputs, duration, energy, inputSlot, outputSlots);
           }
     );
 
     private final ChemicalStackIngredient input;
     private final List<ChemicalStack> outputs;
+    private final int duration;
+    private final long energy;
+    private final int inputSlot;
+    private final List<Integer> outputSlots;
 
     public MeknucHighSpeedGasCentrifugeRecipe(ChemicalStackIngredient input, List<ChemicalStack> outputs) {
+        this(input, outputs, 100, 2000L, 0, List.of());
+    }
+
+    public MeknucHighSpeedGasCentrifugeRecipe(ChemicalStackIngredient input, List<ChemicalStack> outputs,
+          int duration, long energy) {
+        this(input, outputs, duration, energy, 0, List.of());
+    }
+
+    public MeknucHighSpeedGasCentrifugeRecipe(ChemicalStackIngredient input, List<ChemicalStack> outputs,
+          int duration, long energy, int inputSlot, List<Integer> outputSlots) {
         this.input = Objects.requireNonNull(input, "Input ingredient cannot be null");
         Objects.requireNonNull(outputs, "Outputs cannot be null");
         if (outputs.isEmpty() || outputs.size() > 3) {
@@ -96,10 +130,45 @@ public final class MeknucHighSpeedGasCentrifugeRecipe extends ChemicalToChemical
             outputCopies.add(output.copy());
         }
         this.outputs = List.copyOf(outputCopies);
+        this.duration = Math.max(1, duration);
+        this.energy = Math.max(0L, energy);
+        this.inputSlot = Math.max(0, Math.min(15, inputSlot));
+        List<Integer> slots = new ArrayList<>(outputs.size());
+        for (int i = 0; i < outputCopies.size(); i++) {
+            int slot = i;
+            if (outputSlots != null && outputSlots.size() == outputCopies.size()) {
+                Integer configured = outputSlots.get(i);
+                if (configured != null) {
+                    slot = configured;
+                }
+            }
+            slots.add(Math.max(0, Math.min(15, slot)));
+        }
+        this.outputSlots = List.copyOf(slots);
+    }
+
+    /** 输入槽位绑定（0-15）；默认 0。 */
+    public int inputSlot() {
+        return inputSlot;
+    }
+
+    /** 每个输出按顺序绑定的输出槽位（0-15）；默认 0,1,2… */
+    public List<Integer> outputSlots() {
+        return outputSlots;
     }
 
     public List<ChemicalStack> outputs() {
         return outputs;
+    }
+
+    /** 配方处理时间（tick）；缺省为 100。 */
+    public int duration() {
+        return duration;
+    }
+
+    /** 配方每 tick 能耗（FE）；缺省为 2000。 */
+    public long energy() {
+        return energy;
     }
 
     @Override

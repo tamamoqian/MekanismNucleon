@@ -11,6 +11,7 @@ public final class MeknucHighSpeedGasCentrifugeBlockTypes {
                 .withGui(() -> MeknucHighSpeedGasCentrifugeContainerTypes.HIGH_SPEED_GAS_CENTRIFUGE)
                 .withEnergyConfig(() -> TileEntityHighSpeedGasCentrifuge.ENERGY_CAPACITY,
                       () -> TileEntityHighSpeedGasCentrifuge.BASE_ENERGY_USAGE)
+                .withSound(MeknucHighSpeedGasCentrifugeSounds.RUNNING)
                 .build();
 
     private MeknucHighSpeedGasCentrifugeBlockTypes() {

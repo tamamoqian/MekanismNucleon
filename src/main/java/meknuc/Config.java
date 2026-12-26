@@ -33,6 +33,19 @@ public class Config {
     /** 钋-210 粉：1 μSv。 */
     public static final ModConfigSpec.DoubleValue POLONIUM_210_DUST_RADIATION;
 
+    /** 钚-239 燃料芯块：23 mSv。 */
+    public static final ModConfigSpec.DoubleValue PLUTONIUM_239_FUEL_PELLET_RADIATION;
+    /** 铀-235 燃料芯块：1 μSv。 */
+    public static final ModConfigSpec.DoubleValue URANIUM_235_FUEL_PELLET_RADIATION;
+    /** 铀-235 氧化物燃料芯块：1 μSv。 */
+    public static final ModConfigSpec.DoubleValue URANIUM_235_OXIDE_FUEL_PELLET_RADIATION;
+    /** 铀-235-钚-239 混合燃料芯块：1 mSv。 */
+    public static final ModConfigSpec.DoubleValue URANIUM_235_PLUTONIUM_239_FUEL_PELLET_RADIATION;
+    /** 铀-235-钚-239 碳化物燃料芯块：1 mSv。 */
+    public static final ModConfigSpec.DoubleValue URANIUM_235_PLUTONIUM_239_CARBIDE_FUEL_PELLET_RADIATION;
+    /** 铀-235-钍 混合燃料芯块：1 μSv。 */
+    public static final ModConfigSpec.DoubleValue URANIUM_235_THORIUM_FUEL_PELLET_RADIATION;
+
     /** 枯竭（非热）燃料棒每个物品格每 tick 施加的剂量（Sv）。 */
     public static final ModConfigSpec.DoubleValue DEPLETED_FUEL_ROD_RADIATION;
     /** 枯竭的热燃料棒每个物品格每 tick 施加的剂量（Sv）。 */
@@ -75,6 +88,36 @@ public class Config {
         POLONIUM_210_DUST_RADIATION = BUILDER
               .comment("钋-210 粉：1 μSv/tick（= 1.0E-6 Sv/tick ≈ 2.0E-5 Sv/s）。")
               .defineInRange("polonium210", 1.0E-6D, 0.0D, 100.0D);
+
+        BUILDER.pop();
+
+        BUILDER.comment("每种燃料芯块每个物品格每 tick 施加的剂量。单位 Sv，20 tick = 1 秒。")
+              .comment("剂量与物品数量无关：一摞也只算一次，分占多个物品格则叠加。")
+              .push("fuelPellet");
+
+        PLUTONIUM_239_FUEL_PELLET_RADIATION = BUILDER
+              .comment("钚-239 燃料芯块：23 mSv/tick（= 0.023 Sv/tick ≈ 0.46 Sv/s）。")
+              .defineInRange("plutonium239", 0.023D, 0.0D, 100.0D);
+
+        URANIUM_235_FUEL_PELLET_RADIATION = BUILDER
+              .comment("铀-235 燃料芯块：1 μSv/tick（= 1.0E-6 Sv/tick ≈ 2.0E-5 Sv/s）。")
+              .defineInRange("uranium235", 1.0E-6D, 0.0D, 100.0D);
+
+        URANIUM_235_OXIDE_FUEL_PELLET_RADIATION = BUILDER
+              .comment("铀-235 氧化物燃料芯块：1 μSv/tick（= 1.0E-6 Sv/tick ≈ 2.0E-5 Sv/s）。")
+              .defineInRange("uranium235Oxide", 1.0E-6D, 0.0D, 100.0D);
+
+        URANIUM_235_PLUTONIUM_239_FUEL_PELLET_RADIATION = BUILDER
+              .comment("铀-235-钚-239 混合燃料芯块：1 mSv/tick（= 0.001 Sv/tick ≈ 0.02 Sv/s）。")
+              .defineInRange("uranium235Plutonium239", 0.001D, 0.0D, 100.0D);
+
+        URANIUM_235_PLUTONIUM_239_CARBIDE_FUEL_PELLET_RADIATION = BUILDER
+              .comment("铀-235-钚-239 碳化物燃料芯块：1 mSv/tick（= 0.001 Sv/tick ≈ 0.02 Sv/s）。")
+              .defineInRange("uranium235Plutonium239Carbide", 0.001D, 0.0D, 100.0D);
+
+        URANIUM_235_THORIUM_FUEL_PELLET_RADIATION = BUILDER
+              .comment("铀-235-钍 混合燃料芯块：1 μSv/tick（= 1.0E-6 Sv/tick ≈ 2.0E-5 Sv/s）。")
+              .defineInRange("uranium235Thorium", 1.0E-6D, 0.0D, 100.0D);
 
         BUILDER.pop();
 

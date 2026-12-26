@@ -5,9 +5,15 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 
 @EventBusSubscriber(modid = Meknuc.MOD_ID, value = Dist.CLIENT)
 public class MeknucClient {
+
+    @SubscribeEvent
+    static void onScreenInit(ScreenEvent.Init.Post event) {
+        meknuc.client.mekgui.MekGuiRuntime.onScreenInit(event);
+    }
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {

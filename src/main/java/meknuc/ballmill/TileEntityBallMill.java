@@ -1,6 +1,7 @@
 package meknuc.ballmill;
 
 import java.util.List;
+import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -21,6 +22,8 @@ import mekanism.common.inventory.slot.InputInventorySlot;
 import mekanism.common.inventory.slot.OutputInventorySlot;
 import mekanism.common.tile.base.TileEntityMekanism;
 import mekanism.common.util.MekanismUtils;
+import mekanism.common.util.UpgradeUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -38,7 +41,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public class TileEntityBallMill extends TileEntityMekanism {
 
-    public static final long ENERGY_CAPACITY = 1_000_000L;
+    public static final long DEFAULT_ENERGY_CAPACITY = 1_000_000L;
+    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”写入 jar 后覆盖。 */
+    public static long ENERGY_CAPACITY = MeknucMachineSettings.energyCapacity("ball_mill", DEFAULT_ENERGY_CAPACITY);
     public static final long BASE_ENERGY_USAGE = 1_000L;
     public static final int BASE_PROCESSING_TICKS = 200;
     public static final int INPUT_SLOT_COUNT = 4;
@@ -59,6 +64,7 @@ public class TileEntityBallMill extends TileEntityMekanism {
     private MachineEnergyContainer<TileEntityBallMill> energyContainer;
     private int progress;
     private int ticksRequired = BASE_PROCESSING_TICKS;
+    private int operationsPerTick = 1;
     private int status = STATUS_IDLE;
     private long clientEnergyUsed;
     private MeknucBallMillRecipe currentRecipe;
@@ -123,6 +129,10 @@ public class TileEntityBallMill extends TileEntityMekanism {
                     break;
                 }
             }
+            if (currentRecipe != null) {
+                ticksRequired = Math.max(1, MekanismUtils.getTicks(this, currentRecipe.duration()));
+                operationsPerTick = MekanismUtils.getOperationsPerTick(this, currentRecipe.duration(), 1);
+            }
         }
         if (currentRecipe == null) {
             setStatus(hasAnyInput() ? STATUS_NO_RECIPE : STATUS_IDLE);
@@ -136,23 +146,52 @@ public class TileEntityBallMill extends TileEntityMekanism {
             clientEnergyUsed = 0L;
             return sendUpdatePacket;
         }
-        if (!canFitOutput(currentRecipe)) {
-            setStatus(STATUS_OUTPUT_FULL);
+        // 与 Mekanism CachedRecipe 相同的批量操作规则：速度升级使单次处理低于 1 tick 时，
+        // 每 tick 执行 operationsPerTick 次操作，能量/输入/输出按执行次数放大。
+        int maxOps = ticksRequired <= 1 ? Math.max(1, operationsPerTick) : 1;
+        long energyPerTick = MekanismUtils.getEnergyPerTick(this, currentRecipe.energy());
+        if (energyPerTick > 0L) {
+            long energyOps = energyContainer.getEnergy() / energyPerTick;
+            maxOps = (int) Math.min(maxOps, Math.min(Integer.MAX_VALUE, energyOps));
+        }
+        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
+            int perOp = 0;
+            for (int[] ingredientPlan : plan) {
+                perOp += ingredientPlan[slot];
+            }
+            if (perOp > 0) {
+                maxOps = Math.min(maxOps, inputSlot(slot).getCount() / perOp);
+            }
+        }
+        ItemStack oneOutput = currentRecipe.output();
+        int outputPerOp = oneOutput.getCount();
+        if (outputPerOp > 0) {
+            maxOps = Math.min(maxOps, oneOutput.getMaxStackSize() / outputPerOp);
+        }
+        while (maxOps > 0) {
+            ItemStack candidate = oneOutput.copyWithCount(outputPerOp * maxOps);
+            if (outputSlot.insertItem(candidate, Action.SIMULATE, AutomationType.INTERNAL).isEmpty()) {
+                break;
+            }
+            maxOps--;
+        }
+        if (maxOps <= 0) {
+            if (energyPerTick > 0L && energyContainer.getEnergy() < energyPerTick) {
+                setStatus(STATUS_NO_ENERGY);
+            } else if (!canFitOutput(currentRecipe)) {
+                setStatus(STATUS_OUTPUT_FULL);
+            } else {
+                setStatus(STATUS_NO_RECIPE);
+            }
             setActive(false);
             clientEnergyUsed = 0L;
             return sendUpdatePacket;
         }
 
-        long energyPerTick = energyContainer.getEnergyPerTick();
-        if (energyPerTick > 0L && energyContainer.getEnergy() < energyPerTick) {
-            setStatus(STATUS_NO_ENERGY);
-            setActive(false);
-            clientEnergyUsed = 0L;
-            return sendUpdatePacket;
-        }
-        if (energyPerTick > 0L) {
-            usedEnergy = energyContainer.extract(energyPerTick, Action.EXECUTE, AutomationType.INTERNAL);
-            if (usedEnergy < energyPerTick) {
+        long energyToUse = energyPerTick * (long) maxOps;
+        if (energyToUse > 0L) {
+            usedEnergy = energyContainer.extract(energyToUse, Action.EXECUTE, AutomationType.INTERNAL);
+            if (usedEnergy < energyToUse) {
                 setStatus(STATUS_NO_ENERGY);
                 setActive(false);
                 clientEnergyUsed = usedEnergy;
@@ -163,9 +202,10 @@ public class TileEntityBallMill extends TileEntityMekanism {
         setStatus(STATUS_RUNNING);
         setActive(true);
         int nextProgress = progress + 1;
-        if (nextProgress >= ticksRequired) {
-            consumeInputs(plan);
-            outputSlot.insertItem(currentRecipe.output(), Action.EXECUTE, AutomationType.INTERNAL);
+        boolean finish = ticksRequired <= 1 || nextProgress >= ticksRequired;
+        if (finish) {
+            consumeInputs(plan, maxOps);
+            outputSlot.insertItem(oneOutput.copyWithCount(outputPerOp * maxOps), Action.EXECUTE, AutomationType.INTERNAL);
             setProgress(0);
             currentRecipe = null;
         } else {
@@ -199,7 +239,35 @@ public class TileEntityBallMill extends TileEntityMekanism {
         for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
             remaining[slot] = inputSlot(slot).getCount();
         }
+        List<Integer> boundSlots = recipe.inputSlots();
+        if (!boundSlots.isEmpty()) {
+            if (boundSlots.size() != ingredients.size()) {
+                return null;
+            }
+            for (int i = 0; i < ingredients.size(); i++) {
+                int slot = boundSlots.get(i);
+                if (slot < 0 || slot >= INPUT_SLOT_COUNT) {
+                    return null;
+                }
+                ItemStack stack = inputSlot(slot).getStack();
+                if (stack.isEmpty() || !ingredients.get(i).testType(stack)) {
+                    return null;
+                }
+                int needed = requiredCountForStack(ingredients.get(i), stack);
+                if (needed <= 0 || needed > remaining[slot]) {
+                    return null;
+                }
+                plan[i][slot] = needed;
+                remaining[slot] -= needed;
+            }
+            return plan;
+        }
         return matchIngredient(ingredients, 0, plan, remaining) ? plan : null;
+    }
+
+    private int requiredCountForStack(ItemStackIngredient ingredient, ItemStack stack) {
+        long needed = ingredient.getNeededAmount(stack);
+        return needed > 0L && needed <= Integer.MAX_VALUE ? (int) needed : -1;
     }
 
     private boolean matchIngredient(List<ItemStackIngredient> ingredients, int ingredientIndex,
@@ -263,8 +331,8 @@ public class TileEntityBallMill extends TileEntityMekanism {
         return -1;
     }
 
-    private void consumeInputs(int[][] plan) {
-        if (plan == null) {
+    private void consumeInputs(int[][] plan, int operations) {
+        if (plan == null || operations <= 0) {
             return;
         }
         for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
@@ -273,12 +341,16 @@ public class TileEntityBallMill extends TileEntityMekanism {
                 amount += ingredientPlan[slot];
             }
             if (amount > 0) {
-                inputSlot(slot).shrinkStack(amount, Action.EXECUTE);
+                inputSlot(slot).shrinkStack(amount * operations, Action.EXECUTE);
             }
         }
     }
 
     private boolean canFitOutput(MeknucBallMillRecipe recipe) {
+        if (recipe.outputSlot() != 0) {
+            // 本机器只有一个输出槽（输出槽 0）
+            return false;
+        }
         ItemStack remainder = outputSlot.insertItem(recipe.output(), Action.SIMULATE, AutomationType.INTERNAL);
         return remainder.isEmpty();
     }
@@ -311,10 +383,17 @@ public class TileEntityBallMill extends TileEntityMekanism {
     }
 
     @Override
+    public @NotNull List<Component> getInfo(@NotNull Upgrade upgrade) {
+        return UpgradeUtils.getMultScaledInfo(this, upgrade);
+    }
+
+    @Override
     public void recalculateUpgrades(Upgrade upgrade) {
         super.recalculateUpgrades(upgrade);
         if (upgrade == Upgrade.SPEED) {
-            ticksRequired = Math.max(1, MekanismUtils.getTicks(this, BASE_PROCESSING_TICKS));
+            int baseTicks = currentRecipe != null ? currentRecipe.duration() : BASE_PROCESSING_TICKS;
+            ticksRequired = Math.max(1, MekanismUtils.getTicks(this, baseTicks));
+            operationsPerTick = MekanismUtils.getOperationsPerTick(this, baseTicks, 1);
         }
     }
 
