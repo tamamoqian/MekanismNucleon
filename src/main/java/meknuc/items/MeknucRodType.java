@@ -46,11 +46,6 @@ public enum MeknucRodType {
         return reactors.contains(reactor);
     }
 
-    public boolean hasHotModel() {
-        return this == URANIUM_235_MOX || this == URANIUM_235_THORIUM
-              || this == URANIUM_235_PLUTONIUM_239 || this == THORIUM_URANIUM_PLUTONIUM;
-    }
-
     @Nullable
     public static MeknucRodType byId(String id) {
         for (MeknucRodType type : VALUES) {

@@ -2,6 +2,7 @@ package meknuc.reactor;
 
 import mekanism.common.lib.multiblock.MultiblockCache;
 import mekanism.common.lib.multiblock.MultiblockCache.RejectContents;
+import meknuc.items.MeknucRodType;
 import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
 
@@ -23,6 +24,7 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
     private int fuelAssemblies;
     private boolean rodsMelted;
     private boolean exploded;
+    private MeknucRodType fuelType = MeknucFbrFuels.MOX;
 
     @Override
     public void merge(MultiblockCache<MeknucFbrMultiblockData> mergeCache, RejectContents rejectContents) {
@@ -40,6 +42,9 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
         breedProgress = Math.max(breedProgress, other.breedProgress);
         rodsMelted = rodsMelted || other.rodsMelted;
         exploded = exploded || other.exploded;
+        if (other.fuelType != null) {
+            fuelType = other.fuelType;
+        }
     }
 
     @Override
@@ -69,6 +74,7 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
         }
         data.setRodsMelted(rodsMelted);
         data.setExploded(exploded);
+        data.setFuelType(fuelType);
     }
 
     @Override
@@ -90,6 +96,7 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
         fuelAssemblies = data.getFuelAssemblies();
         rodsMelted = data.isRodsMelted();
         exploded = data.isExploded();
+        fuelType = data.getFuelType();
     }
 
     @Override
@@ -111,6 +118,8 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
         fuelAssemblies = tag.getInt("fbrAssemblies");
         rodsMelted = tag.getBoolean("fbrMelted");
         exploded = tag.getBoolean("fbrExploded");
+        MeknucRodType loadedFuelType = MeknucRodType.byId(tag.getString("fbrFuelType"));
+        fuelType = loadedFuelType == null ? MeknucFbrFuels.MOX : loadedFuelType;
     }
 
     @Override
@@ -132,5 +141,6 @@ public class MeknucFbrCache extends MultiblockCache<MeknucFbrMultiblockData> {
         tag.putInt("fbrAssemblies", fuelAssemblies);
         tag.putBoolean("fbrMelted", rodsMelted);
         tag.putBoolean("fbrExploded", exploded);
+        tag.putString("fbrFuelType", fuelType.id());
     }
 }

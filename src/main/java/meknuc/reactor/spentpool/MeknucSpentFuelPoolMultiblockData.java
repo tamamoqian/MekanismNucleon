@@ -107,8 +107,8 @@ public class MeknucSpentFuelPoolMultiblockData extends MultiblockData {
     }
 
     /**
-     * 仅接受“枯竭的热”燃料棒：同一 {@code meknuc:fuel_rod} 物品 + 组件
-     * （radiation=0 且 rod_hot=true），不依赖语言文件里的显示名称。
+     * 仅接受“枯竭的热”燃料棒：对应 {@code depleted_hot_*} 独立物品，
+     * 不依赖语言文件里的显示名称。
      */
     public static boolean isAcceptedFuel(ItemStack stack) {
         return stack.getItem() instanceof MeknucItemFuelRodBase

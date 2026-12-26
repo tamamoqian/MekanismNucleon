@@ -81,7 +81,9 @@ public class MeknucBlockEntityRTG extends TileEntityMekanism {
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSide(facingSupplier);
-        builder.addSlot(fuelSlot = InputInventorySlot.at(stack -> stack.getItem() instanceof MeknucItemFuelRodBase, listener, 17, 20));
+        builder.addSlot(fuelSlot = InputInventorySlot.at(
+              stack -> stack.getItem() instanceof MeknucItemFuelRodBase && !MeknucItemFuelRodBase.isUnsintered(stack),
+              listener, 17, 20));
         builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 17, 50));
         builder.addSlot(energySlot = EnergyInventorySlot.drain(getEnergyContainer(), listener, 143, 35));
         return builder.build();
@@ -107,7 +109,7 @@ public class MeknucBlockEntityRTG extends TileEntityMekanism {
 
     private void generatePower() {
         ItemStack rod = fuelSlot.getStack();
-        boolean isRod = rod.getItem() instanceof MeknucItemFuelRodBase;
+        boolean isRod = rod.getItem() instanceof MeknucItemFuelRodBase && !MeknucItemFuelRodBase.isUnsintered(rod);
         boolean hasFuel = isRod && (MeknucItemFuelRodBase.isInfinite(rod) || MeknucItemFuelRodBase.getRadiation(rod) > 0);
         boolean energyFull = energyContainer.getNeeded() == 0L;
         // 储电满且无燃料：每秒有概率不稳定爆炸

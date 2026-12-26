@@ -60,7 +60,7 @@ public class MeknucJEIPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         List<MeknucPwrFuelCategory.PwrFuelRecipe> recipes = MeknucPwrFuelCategory.recipes();
         if (recipes.isEmpty()) {
-            Meknuc.LOGGER.warn("No meknuc:reactor_fuel data map entries were found, JEI will not show any reactor fuel recipes");
+            Meknuc.LOGGER.warn("No pressurized water reactor fuel types were found, JEI will not show any reactor fuel recipes");
         } else {
             Meknuc.LOGGER.info("Registering {} pressurized water reactor fuel recipes with JEI", recipes.size());
             registration.addRecipes(MeknucPwrFuelCategory.RECIPE_TYPE, recipes);

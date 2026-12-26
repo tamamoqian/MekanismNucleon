@@ -131,7 +131,7 @@ public class MeknucItems {
             HOT_FUEL_RODS.put(type, registerNoTab("depleted_hot_" + id, () -> new MeknucItemFuelRodBase(
                   new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.HOT)));
             UNSINTERED_FUEL_RODS.put(type, registerNoTab("unsintered_" + id, () -> new MeknucItemFuelRodBase(
-                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.FRESH)));
+                  new Item.Properties().stacksTo(16), type, MeknucItemFuelRodBase.State.UNSINTERED)));
         }
     }
     public static final DeferredItem<MeknucItemOreZircon> ZIRCON_ORE_ITEM = register("zircon_ore_item", () -> new MeknucItemOreZircon(new Item.Properties()));

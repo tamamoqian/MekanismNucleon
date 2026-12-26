@@ -22,7 +22,8 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
     public enum State {
         FRESH,
         DEPLETED,
-        HOT
+        HOT,
+        UNSINTERED
     }
 
     private final MeknucRodType fixedType;
@@ -53,10 +54,6 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
     }
 
     /** 兼容旧共享物品组件；新独立物品直接读取自身固定状态。 */
-    public static void setRodType(ItemStack stack, MeknucRodType type) {
-        stack.set(MeknucItems.ROD_TYPE.get(), type.id());
-    }
-
     public static State getState(ItemStack stack) {
         MeknucItemFuelRodBase rod = rodOf(stack);
         if (rod != null && rod.fixedState != null) {
@@ -105,16 +102,12 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
         return getState(stack) == State.HOT;
     }
 
-    public static boolean isInfinite(ItemStack stack) {
-        return getRodType(stack).isInfinite();
+    public static boolean isUnsintered(ItemStack stack) {
+        return getState(stack) == State.UNSINTERED;
     }
 
-    public static void setHot(ItemStack stack, boolean hot) {
-        if (hot) {
-            stack.set(MeknucItems.ROD_HOT.get(), true);
-        } else {
-            stack.remove(MeknucItems.ROD_HOT.get());
-        }
+    public static boolean isInfinite(ItemStack stack) {
+        return getRodType(stack).isInfinite();
     }
 
     public static ItemStack freshStack(MeknucRodType type, int count) {
@@ -200,10 +193,6 @@ public class MeknucItemFuelRodBase extends MeknucItemRadioactive {
     @Override
     public boolean isBarVisible(ItemStack stack) {
         return false;
-    }
-
-    public static double getPowerPerTick(ItemStack stack) {
-        return isDepleted(stack) ? 60.0D : 9600.0D;
     }
 
     /**

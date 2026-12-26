@@ -6,6 +6,7 @@ import java.util.List;
 import meknuc.Meknuc;
 import meknuc.items.MeknucItemFuelRodBase;
 import meknuc.items.MeknucRodType;
+import meknuc.reactor.MeknucFbrFuels;
 import meknuc.reactor.MeknucPwrLang;
 import meknuc.reactor.spentpool.MeknucSpentFuelPoolConstants;
 import meknuc.reactor.spentpool.MeknucSpentFuelPoolMultiblockData;
@@ -46,7 +47,8 @@ public class MeknucSpentFuelPoolCoolingCategory extends AbstractRecipeCategory<M
 
     public static List<CoolingRecipe> recipes() {
         return Arrays.stream(MeknucRodType.VALUES)
-              .filter(type -> type.burnTime() > 0)
+              .filter(type -> type.burnTime() > 0 || type == MeknucFbrFuels.MOX
+                    || type == MeknucFbrFuels.ZIRCALOY || type == MeknucFbrFuels.CARBIDE)
               .map(type -> new CoolingRecipe(
                     ResourceLocation.fromNamespaceAndPath(Meknuc.MOD_ID, "spent_fuel_pool_cooling/" + type.id()), type))
               .toList();

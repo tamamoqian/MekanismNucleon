@@ -149,6 +149,7 @@ public class MeknucFbrMultiblockData extends MeknucReactorMultiblockData {
     private int soundTimer;
     private int xenonPhase;
     private int ageTicks;
+    @ContainerSync(getter = "getFuelType", setter = "setFuelType")
     private MeknucRodType fuelType = MeknucFbrFuels.MOX;
 
     public MeknucFbrMultiblockData(BlockEntity tile) {
