@@ -528,7 +528,7 @@
   "gui.meknuc.fuel_rod_assembly_machine.progress": "Progress: %s%%",
   "jei.meknuc.fuel_rod_assembly_machine": "Fuel Rod Assembly Machine",
   "block.meknuc.ball_mill": "Ball Mill",
-  "description.meknuc.ball_mill": "Combines 1 to 4 input items into one JSON-defined output.",
+  "description.meknuc.ball_mill": "Grinds one input item into one or two JSON-defined output items.",
   "gui.meknuc.ball_mill.title": "Ball Mill",
   "gui.meknuc.ball_mill.status.idle": "Idle",
   "gui.meknuc.ball_mill.status.running": "Running",

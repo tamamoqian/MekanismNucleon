@@ -2,14 +2,14 @@
   "type": "meknuc:fuel_rod_assembly",
   "empty_fuel": {
     "count": 1,
-    "item": "meknuc:uranium_235_fuel_pellet"
+    "item": "meknuc:empty_fuel_unit"
   },
   "material": {
-    "count": 1,
-    "item": "meknuc:thorium_dust"
+    "count": 3,
+    "item": "meknuc:uranium_235_plutonium_239_fuel_pellet"
   },
   "output": {
-    "count": 2,
-    "id": "meknuc:uranium_235_thorium_fuel_pellet"
+    "count": 1,
+    "id": "meknuc:unsintered_uranium_235_plutonium_239_fuel_rod"
   }
 }

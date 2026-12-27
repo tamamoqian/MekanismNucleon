@@ -21,130 +21,102 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * 球磨机配方：1~4 个物品输入合成一个物品输出。
+ * 球磨机配方：1 个物品输入研磨为 1~2 个物品输出，与球磨机 GUI 的 1 个输入槽和 2 个输出槽一一对应。
+ *
+ * <p>输入固定对应 GUI 的 {@code input:0}；输出列表第 1 项对应 {@code output:0}，第 2 项（如有）对应
+ * {@code output:1}。
  *
  * <p>JSON 示例：
  * <pre>{@code
  * {
  *   "type": "meknuc:ball_mill",
- *   "inputs": [
- *     {"count": 1, "item": "meknuc:beryllium_dust"},
- *     {"count": 1, "item": "meknuc:boron_dust"}
- *   ],
- *   "output": {"id": "meknuc:high_strength_alloy_dust", "count": 1}
+ *   "input": {"count": 1, "item": "meknuc:high_strength_alloy_ingot"},
+ *   "outputs": [
+ *     {"id": "meknuc:high_strength_alloy_dust", "count": 1}
+ *   ]
  * }
  * }</pre>
  */
 public final class MeknucBallMillRecipe extends MekanismRecipe<RecipeInput> {
 
-    private static final Codec<List<ItemStackIngredient>> INPUTS_CODEC = ItemStackIngredient.CODEC.listOf()
-          .validate(inputs -> inputs.isEmpty() || inputs.size() > 4
-                ? DataResult.error(() -> "A ball mill recipe must have between 1 and 4 inputs")
-                : DataResult.success(inputs));
+    private static final Codec<List<ItemStack>> OUTPUTS_CODEC = ItemStack.CODEC.listOf()
+          .validate(outputs -> outputs.isEmpty() || outputs.size() > 2
+                ? DataResult.error(() -> "A ball mill recipe must have between 1 and 2 outputs")
+                : DataResult.success(outputs));
 
     public static final MapCodec<MeknucBallMillRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
           instance.group(
-                INPUTS_CODEC.fieldOf("inputs").forGetter(MeknucBallMillRecipe::inputs),
-                ItemStack.CODEC.fieldOf("output").forGetter(recipe -> recipe.output),
+                ItemStackIngredient.CODEC.fieldOf("input").forGetter(MeknucBallMillRecipe::input),
+                OUTPUTS_CODEC.fieldOf("outputs").forGetter(MeknucBallMillRecipe::outputs),
                 Codec.INT.optionalFieldOf("duration", 200).forGetter(MeknucBallMillRecipe::duration),
-                Codec.LONG.optionalFieldOf("energy", 1000L).forGetter(MeknucBallMillRecipe::energy),
-                Codec.INT.listOf().optionalFieldOf("input_slots", List.of()).forGetter(MeknucBallMillRecipe::inputSlots),
-                Codec.INT.optionalFieldOf("output_slot", 0).forGetter(MeknucBallMillRecipe::outputSlot)
+                Codec.LONG.optionalFieldOf("energy", 1000L).forGetter(MeknucBallMillRecipe::energy)
           ).apply(instance, MeknucBallMillRecipe::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, MeknucBallMillRecipe> STREAM_CODEC = StreamCodec.of(
           (buffer, recipe) -> {
-              buffer.writeVarInt(recipe.inputs.size());
-              for (ItemStackIngredient input : recipe.inputs) {
-                  ItemStackIngredient.STREAM_CODEC.encode(buffer, input);
+              ItemStackIngredient.STREAM_CODEC.encode(buffer, recipe.input);
+              buffer.writeVarInt(recipe.outputs.size());
+              for (ItemStack output : recipe.outputs) {
+                  ItemStack.STREAM_CODEC.encode(buffer, output);
               }
-              ItemStack.STREAM_CODEC.encode(buffer, recipe.output);
               buffer.writeVarInt(recipe.duration);
               buffer.writeVarLong(recipe.energy);
-              buffer.writeVarInt(recipe.inputSlots.size());
-              for (int slot : recipe.inputSlots) {
-                  buffer.writeVarInt(slot);
-              }
-              buffer.writeVarInt(recipe.outputSlot);
           },
           buffer -> {
-              int inputCount = buffer.readVarInt();
-              List<ItemStackIngredient> inputs = new ArrayList<>(inputCount);
-              for (int i = 0; i < inputCount; i++) {
-                  inputs.add(ItemStackIngredient.STREAM_CODEC.decode(buffer));
+              ItemStackIngredient input = ItemStackIngredient.STREAM_CODEC.decode(buffer);
+              int outputCount = buffer.readVarInt();
+              if (outputCount < 1 || outputCount > 2) {
+                  throw new IllegalArgumentException("Ball mill recipe output count must be between 1 and 2, got " + outputCount);
               }
-              ItemStack output = ItemStack.STREAM_CODEC.decode(buffer);
+              List<ItemStack> outputs = new ArrayList<>(outputCount);
+              for (int i = 0; i < outputCount; i++) {
+                  outputs.add(ItemStack.STREAM_CODEC.decode(buffer));
+              }
               int duration = buffer.readVarInt();
               long energy = buffer.readVarLong();
-              int slotCount = buffer.readVarInt();
-              List<Integer> inputSlots = new ArrayList<>(slotCount);
-              for (int i = 0; i < slotCount; i++) {
-                  inputSlots.add(buffer.readVarInt());
-              }
-              int outputSlot = buffer.readVarInt();
-              return new MeknucBallMillRecipe(inputs, output, duration, energy, inputSlots, outputSlot);
+              return new MeknucBallMillRecipe(input, outputs, duration, energy);
           }
     );
 
-    private final List<ItemStackIngredient> inputs;
-    private final ItemStack output;
+    private final ItemStackIngredient input;
+    private final List<ItemStack> outputs;
     private final int duration;
     private final long energy;
-    private final List<Integer> inputSlots;
-    private final int outputSlot;
 
-    public MeknucBallMillRecipe(List<ItemStackIngredient> inputs, ItemStack output) {
-        this(inputs, output, 200, 1000L, List.of(), 0);
+    public MeknucBallMillRecipe(ItemStackIngredient input, List<ItemStack> outputs) {
+        this(input, outputs, 200, 1000L);
     }
 
-    public MeknucBallMillRecipe(List<ItemStackIngredient> inputs, ItemStack output, int duration, long energy) {
-        this(inputs, output, duration, energy, List.of(), 0);
-    }
-
-    public MeknucBallMillRecipe(List<ItemStackIngredient> inputs, ItemStack output, int duration, long energy,
-          List<Integer> inputSlots, int outputSlot) {
-        Objects.requireNonNull(inputs, "Inputs cannot be null");
-        if (inputs.isEmpty() || inputs.size() > 4) {
-            throw new IllegalArgumentException("A ball mill recipe must have between 1 and 4 inputs");
+    public MeknucBallMillRecipe(ItemStackIngredient input, List<ItemStack> outputs, int duration, long energy) {
+        this.input = Objects.requireNonNull(input, "Input cannot be null");
+        Objects.requireNonNull(outputs, "Outputs cannot be null");
+        if (outputs.isEmpty() || outputs.size() > 2) {
+            throw new IllegalArgumentException("A ball mill recipe must have between 1 and 2 outputs");
         }
-        for (ItemStackIngredient input : inputs) {
-            Objects.requireNonNull(input, "Input cannot be null");
+        List<ItemStack> copiedOutputs = new ArrayList<>(outputs.size());
+        for (ItemStack output : outputs) {
+            Objects.requireNonNull(output, "Output cannot be null");
+            if (output.isEmpty()) {
+                throw new IllegalArgumentException("Ball mill output cannot be empty");
+            }
+            if (output.getCount() > 64) {
+                throw new IllegalArgumentException("Ball mill output count cannot exceed 64");
+            }
+            copiedOutputs.add(output.copy());
         }
-        Objects.requireNonNull(output, "Output cannot be null");
-        if (output.isEmpty()) {
-            throw new IllegalArgumentException("Ball mill output cannot be empty");
-        }
-        if (output.getCount() > 64) {
-            throw new IllegalArgumentException("Ball mill output count cannot exceed 64");
-        }
-        this.inputs = List.copyOf(inputs);
-        this.output = output.copy();
+        this.outputs = List.copyOf(copiedOutputs);
         this.duration = Math.max(1, duration);
         this.energy = Math.max(0L, energy);
-        if (inputSlots != null && inputSlots.size() == inputs.size()) {
-            List<Integer> slots = new ArrayList<>(inputSlots.size());
-            for (Integer slot : inputSlots) {
-                slots.add(Math.max(0, Math.min(15, slot == null ? 0 : slot)));
-            }
-            this.inputSlots = List.copyOf(slots);
-        } else {
-            this.inputSlots = List.of();
-        }
-        this.outputSlot = Math.max(0, Math.min(15, outputSlot));
     }
 
-    /** 每个输入按顺序绑定的输入槽位（0-15）；为空表示沿用任意输入槽匹配。 */
-    public List<Integer> inputSlots() {
-        return inputSlots;
+    /** 唯一的物品输入，对应 GUI 的 input:0。 */
+    public ItemStackIngredient input() {
+        return input;
     }
 
-    /** 输出绑定的输出槽位（0-15）；默认 0。 */
-    public int outputSlot() {
-        return outputSlot;
-    }
-
-    public List<ItemStackIngredient> inputs() {
-        return inputs;
+    /** 1~2 个物品输出，依次对应 GUI 的 output:0、output:1。 */
+    public List<ItemStack> outputs() {
+        return outputs.stream().map(ItemStack::copy).toList();
     }
 
     /** 配方处理时间（tick）；缺省为 200。 */
@@ -157,13 +129,9 @@ public final class MeknucBallMillRecipe extends MekanismRecipe<RecipeInput> {
         return energy;
     }
 
-    public ItemStack output() {
-        return output.copy();
-    }
-
     @Override
     public @NotNull ItemStack getResultItem(@NotNull HolderLookup.Provider provider) {
-        return output.copy();
+        return outputs.get(0).copy();
     }
 
     @Override
@@ -173,19 +141,12 @@ public final class MeknucBallMillRecipe extends MekanismRecipe<RecipeInput> {
 
     @Override
     public boolean isIncomplete() {
-        for (ItemStackIngredient input : inputs) {
-            if (input.hasNoMatchingInstances()) {
-                return true;
-            }
-        }
-        return false;
+        return input.hasNoMatchingInstances();
     }
 
     @Override
     public void logMissingTags() {
-        for (ItemStackIngredient input : inputs) {
-            input.logMissingTags();
-        }
+        input.logMissingTags();
     }
 
     @Override

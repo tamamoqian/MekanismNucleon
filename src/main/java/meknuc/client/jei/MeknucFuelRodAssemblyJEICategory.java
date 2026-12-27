@@ -18,21 +18,25 @@ public class MeknucFuelRodAssemblyJEICategory extends AbstractRecipeCategory<Mek
           Meknuc.MOD_ID, "fuel_rod_assembly", MeknucFuelRodAssemblyRecipe.class);
 
     public MeknucFuelRodAssemblyJEICategory(IGuiHelper helper, IDrawable icon) {
-        super(RECIPE_TYPE, MeknucFuelRodAssemblyLang.JEI_TITLE.translate(), icon, 150, 70);
+        super(RECIPE_TYPE, MeknucFuelRodAssemblyLang.JEI_TITLE.translate(), icon, 170, 70);
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, MeknucFuelRodAssemblyRecipe recipe, IFocusGroup focusGroup) {
-        builder.addSlot(RecipeIngredientRole.INPUT, 10, 18)
+        builder.addSlot(RecipeIngredientRole.INPUT, 8, 18)
               .addItemStacks(recipe.emptyFuel().getRepresentations());
-        builder.addSlot(RecipeIngredientRole.INPUT, 32, 18)
+        builder.addSlot(RecipeIngredientRole.INPUT, 30, 18)
               .addItemStacks(recipe.material().getRepresentations());
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 96, 18).addItemStack(recipe.output());
+        recipe.material2().ifPresent(material -> builder.addSlot(RecipeIngredientRole.INPUT, 52, 18)
+              .addItemStacks(material.getRepresentations()));
+        recipe.material3().ifPresent(material -> builder.addSlot(RecipeIngredientRole.INPUT, 74, 18)
+              .addItemStacks(material.getRepresentations()));
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 126, 18).addItemStack(recipe.output());
     }
 
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, MeknucFuelRodAssemblyRecipe recipe,
           IFocusGroup focusGroup) {
-        builder.addRecipeArrowWidget().setPosition(60, 18);
+        builder.addRecipeArrowWidget().setPosition(96, 18);
     }
 }

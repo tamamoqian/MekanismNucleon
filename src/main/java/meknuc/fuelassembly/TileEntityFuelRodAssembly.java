@@ -1,5 +1,6 @@
 package meknuc.fuelassembly;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import mekanism.api.Action;
@@ -31,6 +32,7 @@ import mekanism.common.tile.interfaces.ISideConfiguration;
 import mekanism.common.util.MekanismUtils;
 import meknuc.MeknucClient;
 import meknuc.items.MeknucItemEmptyFuelUnit;
+import meknuc.items.MeknucItemFuelRodBase;
 import meknuc.items.MeknucItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -57,6 +59,8 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
     public static final int STATUS_NO_ENERGY = 4;
 
     InputInventorySlot emptyFuelSlot;
+    /** 额外燃料棒输入槽：用于放燃料棒，绑定侧面配置输入(0)通道。 */
+    InputInventorySlot fuelRodSlot;
     InputInventorySlot materialSlot;
     InputInventorySlot materialSlot2;
     InputInventorySlot materialSlot3;
@@ -79,17 +83,17 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
         // Mekanism 原生侧面配置：物品（输入/输出）与能量输入
         this.configComponent = new TileComponentConfig(this,
               EnumSet.of(TransmissionType.ITEM, TransmissionType.ENERGY));
-        // 4 个物品输入槽分别对应 4 个侧面配置输入通道（输入、输入1、输入2、额外），
-        // 每个通道只控制自己对应的机器输入槽；与 Mekanism 原生侧面配置窗口一起工作。
+        // 物品输入槽与 Mekanism 侧面配置通道绑定：
+        // 输入(0) = 空燃料单元/旧材料槽 + 新增的燃料棒槽；输入1/输入2/额外 = 材料槽。
         ConfigInfo itemConfig = this.configComponent.getConfig(TransmissionType.ITEM);
         if (itemConfig != null) {
-            itemConfig.addSlotInfo(DataType.INPUT, new InventorySlotInfo(true, false, emptyFuelSlot));
+            itemConfig.addSlotInfo(DataType.INPUT, new InventorySlotInfo(true, false, emptyFuelSlot, fuelRodSlot));
             itemConfig.addSlotInfo(DataType.INPUT_1, new InventorySlotInfo(true, false, materialSlot));
             itemConfig.addSlotInfo(DataType.INPUT_2, new InventorySlotInfo(true, false, materialSlot2));
             itemConfig.addSlotInfo(DataType.EXTRA, new InventorySlotInfo(true, false, materialSlot3));
             itemConfig.addSlotInfo(DataType.OUTPUT, new InventorySlotInfo(false, true, outputSlot));
             itemConfig.addSlotInfo(DataType.INPUT_OUTPUT,
-                  new InventorySlotInfo(true, true, emptyFuelSlot, materialSlot, materialSlot2, materialSlot3, outputSlot));
+                  new InventorySlotInfo(true, true, emptyFuelSlot, fuelRodSlot, materialSlot, materialSlot2, materialSlot3, outputSlot));
             itemConfig.addSlotInfo(DataType.ENERGY, new InventorySlotInfo(true, true, energySlot));
         }
         this.configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
@@ -127,15 +131,20 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
-        // 输入槽 0 严格限制为空燃料单元：手动放入、Shift 点击和自动化输入都只接受该物品。
+        // 输入槽 0：保留空燃料单元兼容，同时允许直接放燃料棒（燃料棒输入槽）。
         builder.addSlot(emptyFuelSlot = InputInventorySlot.at(
-              stack -> stack.getItem() instanceof MeknucItemEmptyFuelUnit, listener, 46, 17));
+              stack -> stack.getItem() instanceof MeknucItemEmptyFuelUnit
+                    || stack.getItem() instanceof MeknucItemFuelRodBase, listener, 46, 17));
         builder.addSlot(materialSlot = InputInventorySlot.at(listener, 64, 17));
         builder.addSlot(materialSlot2 = InputInventorySlot.at(listener, 46, 35));
         builder.addSlot(materialSlot3 = InputInventorySlot.at(listener, 64, 35));
+        // 额外燃料棒槽（绑定侧面配置输入(0)通道）；GUI 中如未绑定点可在编辑器里新增/调整。
+        builder.addSlot(fuelRodSlot = InputInventorySlot.at(
+              stack -> stack.getItem() instanceof MeknucItemFuelRodBase, listener, 28, 35));
         builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 116, 35));
         builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 64, 53));
         emptyFuelSlot.setSlotType(ContainerSlotType.INPUT);
+        fuelRodSlot.setSlotType(ContainerSlotType.INPUT);
         materialSlot.setSlotType(ContainerSlotType.INPUT);
         materialSlot2.setSlotType(ContainerSlotType.INPUT);
         materialSlot3.setSlotType(ContainerSlotType.INPUT);
@@ -213,11 +222,18 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
                 if (emptyNeed > 0L) {
                     emptyFuelSlot.shrinkStack((int) emptyNeed, Action.EXECUTE);
                 }
-                consumeIngredients(java.util.List.of(currentRecipe.material()));
+                consumeIngredients(materialsOf(currentRecipe));
+            } else if (isFuelRodIngredient(currentRecipe.emptyFuel())) {
+                // empty_fuel 是燃料棒时，从燃料棒输入槽（含额外燃料棒槽）消耗；
+                // material/material2/material3 从材料槽消耗。
+                consumeIngredients(java.util.List.of(currentRecipe.emptyFuel()), fuelRodSlots());
+                consumeIngredients(materialsOf(currentRecipe));
             } else {
-                // empty_fuel 不是空燃料单元时，它和 material 都是材料输入，
-                // 从槽位 1–3 读取/消耗；槽位 0 保持严格只接受空燃料单元。
-                consumeIngredients(java.util.List.of(currentRecipe.emptyFuel(), currentRecipe.material()));
+                // empty_fuel 是普通材料时，与 material/material2/material3 一起从材料槽消耗。
+                java.util.List<ItemStackIngredient> all = new ArrayList<>();
+                all.add(currentRecipe.emptyFuel());
+                all.addAll(materialsOf(currentRecipe));
+                consumeIngredients(all);
             }
             outputSlot.insertItem(currentRecipe.output(), Action.EXECUTE, AutomationType.INTERNAL);
             setProgress(0);
@@ -264,13 +280,39 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
             if (emptyNeed <= 0L || emptyStack.getCount() < emptyNeed) {
                 return false;
             }
-            return canConsumeIngredients(java.util.List.of(recipe.material()));
+            return canConsumeIngredients(materialsOf(recipe));
         }
-        return canConsumeIngredients(java.util.List.of(recipe.emptyFuel(), recipe.material()));
+        if (isFuelRodIngredient(recipe.emptyFuel())) {
+            if (!canConsumeIngredients(java.util.List.of(recipe.emptyFuel()), fuelRodSlots())) {
+                return false;
+            }
+            return canConsumeIngredients(materialsOf(recipe));
+        }
+        java.util.List<ItemStackIngredient> all = new ArrayList<>();
+        all.add(recipe.emptyFuel());
+        all.addAll(materialsOf(recipe));
+        return canConsumeIngredients(all);
     }
 
-    private long requiredAmount(ItemStackIngredient ingredient) {
-        for (InputInventorySlot slot : materialSlots()) {
+    private static boolean isFuelRodIngredient(ItemStackIngredient ingredient) {
+        for (ItemStack representation : ingredient.getRepresentations()) {
+            if (representation.getItem() instanceof MeknucItemFuelRodBase) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static java.util.List<ItemStackIngredient> materialsOf(MeknucFuelRodAssemblyRecipe recipe) {
+        java.util.List<ItemStackIngredient> materials = new ArrayList<>();
+        materials.add(recipe.material());
+        recipe.material2().ifPresent(materials::add);
+        recipe.material3().ifPresent(materials::add);
+        return materials;
+    }
+
+    private long requiredAmount(ItemStackIngredient ingredient, InputInventorySlot... slots) {
+        for (InputInventorySlot slot : slots) {
             ItemStack stack = slot.getStack();
             if (!stack.isEmpty() && ingredient.testType(stack)) {
                 long need = ingredient.getNeededAmount(stack);
@@ -288,15 +330,18 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
         return -1L;
     }
 
-    /** 按顺序模拟消耗多个材料原料，避免两种原料相同/重叠时重复计数。 */
     private boolean canConsumeIngredients(java.util.List<ItemStackIngredient> ingredients) {
-        InputInventorySlot[] slots = materialSlots();
+        return canConsumeIngredients(ingredients, materialSlots());
+    }
+
+    /** 按顺序模拟消耗指定槽位中的多个原料，避免原料相同/重叠时重复计数。 */
+    private boolean canConsumeIngredients(java.util.List<ItemStackIngredient> ingredients, InputInventorySlot... slots) {
         int[] available = new int[slots.length];
         for (int i = 0; i < slots.length; i++) {
             available[i] = slots[i].getStack().getCount();
         }
         for (ItemStackIngredient ingredient : ingredients) {
-            long remaining = requiredAmount(ingredient);
+            long remaining = requiredAmount(ingredient, slots);
             if (remaining <= 0L) {
                 return false;
             }
@@ -316,12 +361,16 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
     }
 
     private void consumeIngredients(java.util.List<ItemStackIngredient> ingredients) {
+        consumeIngredients(ingredients, materialSlots());
+    }
+
+    private void consumeIngredients(java.util.List<ItemStackIngredient> ingredients, InputInventorySlot... slots) {
         for (ItemStackIngredient ingredient : ingredients) {
-            long remaining = requiredAmount(ingredient);
+            long remaining = requiredAmount(ingredient, slots);
             if (remaining <= 0L) {
                 continue;
             }
-            for (InputInventorySlot slot : materialSlots()) {
+            for (InputInventorySlot slot : slots) {
                 if (remaining <= 0L) {
                     break;
                 }
@@ -339,12 +388,16 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
         return new InputInventorySlot[]{materialSlot, materialSlot2, materialSlot3};
     }
 
+    private InputInventorySlot[] fuelRodSlots() {
+        return new InputInventorySlot[]{emptyFuelSlot, fuelRodSlot};
+    }
+
     private boolean canFitOutput(ItemStack output) {
         return outputSlot.insertItem(output, Action.SIMULATE, AutomationType.INTERNAL).isEmpty();
     }
 
     private boolean hasAnyInput() {
-        return !emptyFuelSlot.isEmpty() || !materialSlot.isEmpty()
+        return !emptyFuelSlot.isEmpty() || !fuelRodSlot.isEmpty() || !materialSlot.isEmpty()
               || !materialSlot2.isEmpty() || !materialSlot3.isEmpty();
     }
 
