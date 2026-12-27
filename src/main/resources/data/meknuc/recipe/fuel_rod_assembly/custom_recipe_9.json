@@ -1,0 +1,17 @@
+{
+  "type": "meknuc:fuel_rod_assembly",
+  "empty_fuel": {
+    "item": "meknuc:empty_fuel_unit"
+  },
+  "materials": [
+    {
+      "item": "meknuc:uranium_235_plutonium_239_fuel_pellet"
+    },
+    {
+      "item": "meknuc:zircaloy_ingot"
+    }
+  ],
+  "output": {
+    "id": "meknuc:unsintered_uranium_235_plutonium_239_zircaloy_fuel_rod"
+  }
+}

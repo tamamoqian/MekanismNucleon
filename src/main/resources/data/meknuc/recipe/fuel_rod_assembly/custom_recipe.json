@@ -1,20 +1,15 @@
 {
   "type": "meknuc:fuel_rod_assembly",
   "empty_fuel": {
-    "item": "meknuc:empty_fuel_unit"
+    "item": "meknuc:uranium_235_fuel_pellet"
   },
   "materials": [
     {
-      "item": "meknuc:uranium_235_oxide_fuel_pellet"
-    },
-    {
-      "item": "meknuc:uranium_235_oxide_fuel_pellet"
-    },
-    {
-      "item": "meknuc:uranium_235_oxide_fuel_pellet"
+      "item": "meknuc:plutonium_239_fuel_pellet"
     }
   ],
   "output": {
-    "id": "meknuc:unsintered_uranium_235_mox_fuel_rod"
+    "count": 2,
+    "id": "meknuc:uranium_235_plutonium_239_fuel_pellet"
   }
 }

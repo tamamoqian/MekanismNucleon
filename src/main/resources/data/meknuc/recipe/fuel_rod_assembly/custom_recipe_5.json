@@ -5,12 +5,7 @@
   },
   "materials": [
     {
-      "item": "meknuc:uranium_235_thorium_fuel_pellet"
-    },
-    {
-      "item": "meknuc:uranium_235_thorium_fuel_pellet"
-    },
-    {
+      "count": 3,
       "item": "meknuc:uranium_235_thorium_fuel_pellet"
     }
   ],

@@ -15,6 +15,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
 /**
@@ -27,32 +28,30 @@ public class MeknucBallMillJEICategory extends HolderRecipeCategory<MeknucBallMi
     public static final RecipeType<RecipeHolder<MeknucBallMillRecipe>> RECIPE_TYPE =
           MekanismJEI.holderRecipeType(VIEWER_TYPE);
 
-    private final GuiSlot[] inputSlots = new GuiSlot[4];
-    private final GuiSlot outputSlot;
+    private final GuiSlot inputSlot;
+    private final GuiSlot outputSlot1;
+    private final GuiSlot outputSlot2;
 
     public MeknucBallMillJEICategory(IGuiHelper helper, IRecipeViewerRecipeType<MeknucBallMillRecipe> recipeType) {
         super(helper, recipeType);
-        this.inputSlots[0] = this.addSlot(SlotType.INPUT, 46, 17).with(SlotOverlay.MINUS);
-        this.inputSlots[1] = this.addSlot(SlotType.INPUT, 64, 17).with(SlotOverlay.MINUS);
-        this.inputSlots[2] = this.addSlot(SlotType.INPUT, 46, 35).with(SlotOverlay.MINUS);
-        this.inputSlots[3] = this.addSlot(SlotType.INPUT, 64, 35).with(SlotOverlay.MINUS);
-        this.outputSlot = this.addSlot(SlotType.OUTPUT, 116, 35).with(SlotOverlay.PLUS);
-        this.addConstantProgress(ProgressType.RIGHT, 86, 38);
+        // 与球磨机实际 GUI（assets/meknuc/mekgui/layout/ball_mill.json）保持一致：
+        // 1 个输入槽 input:0 → 2 个输出槽 output:0 / output:1，中间为 LARGE_RIGHT 进度箭头。
+        this.inputSlot = this.addSlot(SlotType.INPUT, 39, 38).with(SlotOverlay.MINUS);
+        this.outputSlot1 = this.addSlot(SlotType.OUTPUT, 120, 39).with(SlotOverlay.PLUS);
+        this.outputSlot2 = this.addSlot(SlotType.OUTPUT, 144, 39).with(SlotOverlay.PLUS);
+        this.addConstantProgress(ProgressType.LARGE_RIGHT, 64, 42);
     }
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, RecipeHolder<MeknucBallMillRecipe> holder,
           IFocusGroup focusGroup) {
         MeknucBallMillRecipe recipe = holder.value();
-        List<ItemStackIngredient> ingredients = recipe.inputs();
-        List<Integer> bound = recipe.inputSlots();
-        for (int i = 0; i < ingredients.size(); i++) {
-            int slot = i;
-            if (bound.size() == ingredients.size() && bound.get(i) >= 0 && bound.get(i) < inputSlots.length) {
-                slot = bound.get(i);
-            }
-            this.initItem(builder, RecipeIngredientRole.INPUT, this.inputSlots[slot], ingredients.get(i).getRepresentations());
+        ItemStackIngredient input = recipe.input();
+        this.initItem(builder, RecipeIngredientRole.INPUT, this.inputSlot, input.getRepresentations());
+        List<ItemStack> outputs = recipe.outputs();
+        this.initItem(builder, RecipeIngredientRole.OUTPUT, this.outputSlot1, List.of(outputs.get(0)));
+        if (outputs.size() > 1) {
+            this.initItem(builder, RecipeIngredientRole.OUTPUT, this.outputSlot2, List.of(outputs.get(1)));
         }
-        this.initItem(builder, RecipeIngredientRole.OUTPUT, this.outputSlot, List.of(recipe.output()));
     }
 }

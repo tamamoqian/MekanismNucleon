@@ -1,0 +1,25 @@
+{
+  "type": "meknuc:ball_mill",
+  "inputs": [
+    {
+      "count": 1,
+      "item": "meknuc:beryllium_dust"
+    },
+    {
+      "count": 1,
+      "item": "meknuc:boron_dust"
+    },
+    {
+      "count": 1,
+      "item": "meknuc:chromium_dust"
+    },
+    {
+      "count": 1,
+      "item": "meknuc:thorium_dust"
+    }
+  ],
+  "output": {
+    "id": "meknuc:high_strength_alloy_dust",
+    "count": 1
+  }
+}

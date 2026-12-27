@@ -2,12 +2,12 @@ package meknuc.ballmill;
 
 import java.util.EnumSet;
 import java.util.List;
+import meknuc.Meknuc;
 import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
 import mekanism.api.Upgrade;
-import mekanism.api.inventory.IInventorySlot;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
 import mekanism.common.capabilities.energy.MachineEnergyContainer;
 import mekanism.common.capabilities.holder.energy.EnergyContainerHelper;
@@ -41,17 +41,19 @@ import org.jetbrains.annotations.NotNull;
 /**
  * 单方块球磨机。
  *
- * <p>四个物品输入槽按任意顺序共同满足配方的 1~4 个物品需求，完成后消耗所需物品并写入唯一输出槽。
- * 使用 Mekanism 的机器能量容器、物品槽位、升级和容器同步机制。
+ * <p>机器库存与 GUI 一一对应：1 个物品输入槽（{@code input:0}）、2 个物品输出槽
+ * （{@code output:0}、{@code output:1}）。每份配方只接受 1 种物品输入，产出 1~2 种物品。
+ * 支持 Mekanism 的速度/能量升级、批量操作和原生物品/能量侧面配置。
  */
 public class TileEntityBallMill extends TileEntityMekanism implements ISideConfiguration {
 
     public static final long DEFAULT_ENERGY_CAPACITY = 1_000_000L;
-    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”写入 jar 后覆盖。 */
+    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”或布局 energy 模块的 capacity 覆盖。 */
     public static long ENERGY_CAPACITY = MeknucMachineSettings.energyCapacity("ball_mill", DEFAULT_ENERGY_CAPACITY);
     public static final long BASE_ENERGY_USAGE = 1_000L;
     public static final int BASE_PROCESSING_TICKS = 200;
-    public static final int INPUT_SLOT_COUNT = 4;
+    public static final int INPUT_SLOT_COUNT = 1;
+    public static final int OUTPUT_SLOT_COUNT = 2;
 
     public static final int STATUS_IDLE = 0;
     public static final int STATUS_RUNNING = 1;
@@ -59,11 +61,9 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
     public static final int STATUS_OUTPUT_FULL = 3;
     public static final int STATUS_NO_ENERGY = 4;
 
-    InputInventorySlot inputSlot1;
-    InputInventorySlot inputSlot2;
-    InputInventorySlot inputSlot3;
-    InputInventorySlot inputSlot4;
-    OutputInventorySlot outputSlot;
+    InputInventorySlot inputSlot;
+    OutputInventorySlot outputSlot1;
+    OutputInventorySlot outputSlot2;
     EnergyInventorySlot energySlot;
 
     private MachineEnergyContainer<TileEntityBallMill> energyContainer;
@@ -80,12 +80,12 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
 
     public TileEntityBallMill(BlockPos pos, BlockState state) {
         super(MeknucBallMillBlocks.BALL_MILL, pos, state);
-        // Mekanism 原生侧面配置：4 个物品输入槽作为 INPUT 组，成品槽 OUTPUT，能量输入
+        // Mekanism 原生侧面配置：与 GUI 一致，只有 1 个物品输入槽和 2 个物品输出槽。
         this.configComponent = new TileComponentConfig(this,
               EnumSet.of(TransmissionType.ITEM, TransmissionType.ENERGY));
         this.configComponent.setupItemIOConfig(
-              List.of(inputSlot1, inputSlot2, inputSlot3, inputSlot4),
-              List.of(outputSlot), energySlot, false);
+              List.of(inputSlot),
+              List.of(outputSlot1, outputSlot2), energySlot, false);
         this.configComponent.setupInputConfig(TransmissionType.ENERGY, energyContainer);
         this.ejectorComponent = new TileComponentEjector(this);
         this.ejectorComponent.setOutputData(this.configComponent, TransmissionType.ITEM);
@@ -113,18 +113,15 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
-        builder.addSlot(inputSlot1 = InputInventorySlot.at(listener, 46, 17));
-        builder.addSlot(inputSlot2 = InputInventorySlot.at(listener, 64, 17));
-        builder.addSlot(inputSlot3 = InputInventorySlot.at(listener, 46, 35));
-        builder.addSlot(inputSlot4 = InputInventorySlot.at(listener, 64, 35));
-        builder.addSlot(outputSlot = OutputInventorySlot.at(listener, 116, 35));
+        // 槽位坐标与 ball_mill.json 的模块坐标（x+1/y+1）一致；运行时也会按布局重新定位。
+        builder.addSlot(inputSlot = InputInventorySlot.at(listener, 40, 39));
+        builder.addSlot(outputSlot1 = OutputInventorySlot.at(listener, 121, 40));
+        builder.addSlot(outputSlot2 = OutputInventorySlot.at(listener, 145, 40));
         builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 64, 53));
 
-        inputSlot1.setSlotType(ContainerSlotType.INPUT);
-        inputSlot2.setSlotType(ContainerSlotType.INPUT);
-        inputSlot3.setSlotType(ContainerSlotType.INPUT);
-        inputSlot4.setSlotType(ContainerSlotType.INPUT);
-        outputSlot.setSlotType(ContainerSlotType.OUTPUT);
+        inputSlot.setSlotType(ContainerSlotType.INPUT);
+        outputSlot1.setSlotType(ContainerSlotType.OUTPUT);
+        outputSlot2.setSlotType(ContainerSlotType.OUTPUT);
         return builder.build();
     }
 
@@ -143,18 +140,16 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
         }
 
         List<MeknucBallMillRecipe> recipes = getCachedRecipes();
-        int[][] plan = null;
-        if (currentRecipe != null) {
-            plan = recipes.contains(currentRecipe) ? matchPlan(currentRecipe) : null;
-            if (plan == null) {
-                resetProgress();
-            }
+        if (currentRecipe != null && (!recipes.contains(currentRecipe) || requiredFor(currentRecipe) <= 0)) {
+            resetProgress();
         }
+        int required = currentRecipe == null ? -1 : requiredFor(currentRecipe);
         if (currentRecipe == null) {
             for (MeknucBallMillRecipe recipe : recipes) {
-                plan = matchPlan(recipe);
-                if (plan != null) {
+                int needed = requiredFor(recipe);
+                if (needed > 0) {
                     currentRecipe = recipe;
+                    required = needed;
                     break;
                 }
             }
@@ -183,31 +178,22 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
             long energyOps = energyContainer.getEnergy() / energyPerTick;
             maxOps = (int) Math.min(maxOps, Math.min(Integer.MAX_VALUE, energyOps));
         }
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            int perOp = 0;
-            for (int[] ingredientPlan : plan) {
-                perOp += ingredientPlan[slot];
-            }
-            if (perOp > 0) {
-                maxOps = Math.min(maxOps, inputSlot(slot).getCount() / perOp);
+        if (required > 0) {
+            maxOps = Math.min(maxOps, inputSlot.getCount() / required);
+        }
+        // 批量产物在槽位里仍是普通物品堆；保持每批每个产物不超过一组，避免生成超量物品堆。
+        for (ItemStack product : currentRecipe.outputs()) {
+            if (product.getCount() > 0) {
+                maxOps = Math.min(maxOps, product.getMaxStackSize() / product.getCount());
             }
         }
-        ItemStack oneOutput = currentRecipe.output();
-        int outputPerOp = oneOutput.getCount();
-        if (outputPerOp > 0) {
-            maxOps = Math.min(maxOps, oneOutput.getMaxStackSize() / outputPerOp);
-        }
-        while (maxOps > 0) {
-            ItemStack candidate = oneOutput.copyWithCount(outputPerOp * maxOps);
-            if (outputSlot.insertItem(candidate, Action.SIMULATE, AutomationType.INTERNAL).isEmpty()) {
-                break;
-            }
+        while (maxOps > 0 && !canFitOutputs(currentRecipe, maxOps)) {
             maxOps--;
         }
         if (maxOps <= 0) {
             if (energyPerTick > 0L && energyContainer.getEnergy() < energyPerTick) {
                 setStatus(STATUS_NO_ENERGY);
-            } else if (!canFitOutput(currentRecipe)) {
+            } else if (!canFitOutputs(currentRecipe, 1)) {
                 setStatus(STATUS_OUTPUT_FULL);
             } else {
                 setStatus(STATUS_NO_RECIPE);
@@ -233,8 +219,8 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
         int nextProgress = progress + 1;
         boolean finish = ticksRequired <= 1 || nextProgress >= ticksRequired;
         if (finish) {
-            consumeInputs(plan, maxOps);
-            outputSlot.insertItem(oneOutput.copyWithCount(outputPerOp * maxOps), Action.EXECUTE, AutomationType.INTERNAL);
+            inputSlot.shrinkStack(required * maxOps, Action.EXECUTE);
+            insertOutputs(currentRecipe.outputs(), maxOps);
             setProgress(0);
             currentRecipe = null;
         } else {
@@ -258,149 +244,72 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
         return cachedRecipes;
     }
 
-    /**
-     * 返回每个输入槽的消耗计划；无法满足该配方时返回 null。
-     */
-    private int[][] matchPlan(MeknucBallMillRecipe recipe) {
-        List<ItemStackIngredient> ingredients = recipe.inputs();
-        int[][] plan = new int[ingredients.size()][INPUT_SLOT_COUNT];
-        int[] remaining = new int[INPUT_SLOT_COUNT];
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            remaining[slot] = inputSlot(slot).getCount();
+    /** 唯一输入槽当前可满足该配方时返回每份操作所需数量，否则返回 -1。 */
+    private int requiredFor(MeknucBallMillRecipe recipe) {
+        ItemStack stack = inputSlot.getStack();
+        ItemStackIngredient ingredient = recipe.input();
+        if (stack.isEmpty() || !ingredient.testType(stack)) {
+            return -1;
         }
-        List<Integer> boundSlots = recipe.inputSlots();
-        if (!boundSlots.isEmpty()) {
-            if (boundSlots.size() != ingredients.size()) {
-                return null;
-            }
-            for (int i = 0; i < ingredients.size(); i++) {
-                int slot = boundSlots.get(i);
-                if (slot < 0 || slot >= INPUT_SLOT_COUNT) {
-                    return null;
-                }
-                ItemStack stack = inputSlot(slot).getStack();
-                if (stack.isEmpty() || !ingredients.get(i).testType(stack)) {
-                    return null;
-                }
-                int needed = requiredCountForStack(ingredients.get(i), stack);
-                if (needed <= 0 || needed > remaining[slot]) {
-                    return null;
-                }
-                plan[i][slot] = needed;
-                remaining[slot] -= needed;
-            }
-            return plan;
-        }
-        return matchIngredient(ingredients, 0, plan, remaining) ? plan : null;
-    }
-
-    private int requiredCountForStack(ItemStackIngredient ingredient, ItemStack stack) {
         long needed = ingredient.getNeededAmount(stack);
         return needed > 0L && needed <= Integer.MAX_VALUE ? (int) needed : -1;
     }
 
-    private boolean matchIngredient(List<ItemStackIngredient> ingredients, int ingredientIndex,
-          int[][] plan, int[] remaining) {
-        if (ingredientIndex >= ingredients.size()) {
-            return true;
-        }
-        ItemStackIngredient ingredient = ingredients.get(ingredientIndex);
-        int needed = requiredCount(ingredient);
-        if (needed <= 0) {
-            return false;
-        }
-        int available = 0;
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            if (ingredient.testType(inputSlot(slot).getStack())) {
-                available += remaining[slot];
+    /**
+     * 模拟把 {@code operations} 份产物插入两个输出槽；不修改真实库存。
+     * 第 1 个产物优先进入 output:0，放不下的余量再尝试 output:1。
+     */
+    private boolean canFitOutputs(MeknucBallMillRecipe recipe, int operations) {
+        ItemStack[] simulated = {outputSlot1.getStack().copy(), outputSlot2.getStack().copy()};
+        for (ItemStack product : recipe.outputs()) {
+            int total = product.getCount() * operations;
+            if (!simulateOutputInsertion(simulated, product, total)) {
+                return false;
             }
         }
-        if (available < needed) {
-            return false;
-        }
-        return allocateIngredient(ingredients, ingredientIndex, needed, 0, plan, remaining);
+        return true;
     }
 
-    private boolean allocateIngredient(List<ItemStackIngredient> ingredients, int ingredientIndex, int needed,
-          int slotIndex, int[][] plan, int[] remaining) {
-        if (needed == 0) {
-            return matchIngredient(ingredients, ingredientIndex + 1, plan, remaining);
-        }
-        if (slotIndex >= INPUT_SLOT_COUNT) {
-            return false;
-        }
-        ItemStackIngredient ingredient = ingredients.get(ingredientIndex);
-        ItemStack stack = inputSlot(slotIndex).getStack();
-        if (stack.isEmpty() || !ingredient.testType(stack)) {
-            plan[ingredientIndex][slotIndex] = 0;
-            return allocateIngredient(ingredients, ingredientIndex, needed, slotIndex + 1, plan, remaining);
-        }
-        int maxTake = Math.min(needed, remaining[slotIndex]);
-        for (int take = maxTake; take >= 0; take--) {
-            plan[ingredientIndex][slotIndex] = take;
-            remaining[slotIndex] -= take;
-            if (allocateIngredient(ingredients, ingredientIndex, needed - take, slotIndex + 1, plan, remaining)) {
-                return true;
-            }
-            remaining[slotIndex] += take;
-        }
-        return false;
-    }
-
-    private int requiredCount(ItemStackIngredient ingredient) {
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            ItemStack stack = inputSlot(slot).getStack();
-            if (!stack.isEmpty() && ingredient.testType(stack)) {
-                long needed = ingredient.getNeededAmount(stack);
-                if (needed > 0L && needed <= Integer.MAX_VALUE) {
-                    return (int) needed;
+    private static boolean simulateOutputInsertion(ItemStack[] simulated, ItemStack product, int total) {
+        long remaining = total;
+        int limit = product.getMaxStackSize();
+        for (int i = 0; i < simulated.length && remaining > 0L; i++) {
+            ItemStack existing = simulated[i];
+            if (existing.isEmpty()) {
+                int moved = (int) Math.min(remaining, limit);
+                simulated[i] = product.copyWithCount(moved);
+                remaining -= moved;
+            } else if (ItemStack.isSameItemSameComponents(existing, product)) {
+                int room = Math.max(0, Math.min(existing.getMaxStackSize(), limit) - existing.getCount());
+                int moved = (int) Math.min(remaining, room);
+                if (moved > 0) {
+                    existing.grow(moved);
+                    remaining -= moved;
                 }
             }
         }
-        return -1;
+        return remaining == 0L;
     }
 
-    private void consumeInputs(int[][] plan, int operations) {
-        if (plan == null || operations <= 0) {
-            return;
-        }
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            int amount = 0;
-            for (int[] ingredientPlan : plan) {
-                amount += ingredientPlan[slot];
+    private void insertOutputs(List<ItemStack> products, int operations) {
+        OutputInventorySlot[] outputs = {outputSlot1, outputSlot2};
+        for (ItemStack product : products) {
+            ItemStack remaining = product.copyWithCount(product.getCount() * operations);
+            for (OutputInventorySlot output : outputs) {
+                if (remaining.isEmpty()) {
+                    break;
+                }
+                remaining = output.insertItem(remaining, Action.EXECUTE, AutomationType.INTERNAL);
             }
-            if (amount > 0) {
-                inputSlot(slot).shrinkStack(amount * operations, Action.EXECUTE);
+            if (!remaining.isEmpty()) {
+                Meknuc.LOGGER.warn("Ball mill could not fully insert output {} ({} remaining) at {}",
+                      product.getItem(), remaining.getCount(), getBlockPos());
             }
         }
-    }
-
-    private boolean canFitOutput(MeknucBallMillRecipe recipe) {
-        if (recipe.outputSlot() != 0) {
-            // 本机器只有一个输出槽（输出槽 0）
-            return false;
-        }
-        ItemStack remainder = outputSlot.insertItem(recipe.output(), Action.SIMULATE, AutomationType.INTERNAL);
-        return remainder.isEmpty();
     }
 
     private boolean hasAnyInput() {
-        for (int slot = 0; slot < INPUT_SLOT_COUNT; slot++) {
-            if (!inputSlot(slot).isEmpty()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private IInventorySlot inputSlot(int index) {
-        return switch (index) {
-            case 0 -> inputSlot1;
-            case 1 -> inputSlot2;
-            case 2 -> inputSlot3;
-            case 3 -> inputSlot4;
-            default -> throw new IllegalArgumentException("Invalid ball mill input slot: " + index);
-        };
+        return !inputSlot.isEmpty();
     }
 
     private void resetProgress() {

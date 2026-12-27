@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "CTC",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "meknuc:lead_based_alloy_ingot"
+    },
+    "C": {
+      "item": "meknuc:radiation_control_circuit"
+    },
+    "T": {
+      "item": "mekanism:advanced_chemical_tank"
+    }
+  },
+  "result": {
+    "id": "meknuc:high_speed_gas_centrifuge",
+    "count": 1
+  }
+}

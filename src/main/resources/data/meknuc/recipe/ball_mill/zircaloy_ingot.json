@@ -1,17 +1,17 @@
 {
   "type": "meknuc:ball_mill",
-  "inputs": [
+  "input": {
+    "count": 1,
+    "item": "meknuc:zircaloy_ingot"
+  },
+  "outputs": [
     {
       "count": 2,
-      "item": "meknuc:zirconium_dust"
+      "id": "meknuc:zirconium_dust"
     },
     {
       "count": 1,
-      "item": "meknuc:beryllium_dust"
+      "id": "meknuc:beryllium_dust"
     }
-  ],
-  "output": {
-    "id": "meknuc:zircaloy_ingot",
-    "count": 1
-  }
+  ]
 }

@@ -1,0 +1,10 @@
+{
+  "data/meknuc/recipe/fuel_rod_assembly/custom_recipe_8.json": {
+    "duration": 160,
+    "energy": 15000
+  },
+  "data/meknuc/recipe/fuel_rod_assembly/custom_recipe_9.json": {
+    "duration": 160,
+    "energy": 15000
+  }
+}

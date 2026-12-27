@@ -528,7 +528,7 @@
   "gui.meknuc.fuel_rod_assembly_machine.progress": "进度：%s%%",
   "jei.meknuc.fuel_rod_assembly_machine": "燃料棒组装机",
   "block.meknuc.ball_mill": "球磨机",
-  "description.meknuc.ball_mill": "将 1 至 4 个输入物品研磨合成为 JSON 定义的单个物品输出。",
+  "description.meknuc.ball_mill": "将 1 个输入物品研磨为 1 至 2 个 JSON 定义的物品输出。",
   "gui.meknuc.ball_mill.title": "球磨机",
   "gui.meknuc.ball_mill.status.idle": "待机",
   "gui.meknuc.ball_mill.status.running": "运行中",

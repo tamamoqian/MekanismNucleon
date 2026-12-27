@@ -1,0 +1,15 @@
+{
+  "type": "meknuc:fuel_rod_assembly",
+  "empty_fuel": {
+    "item": "meknuc:empty_fuel_unit"
+  },
+  "materials": [
+    {
+      "count": 3,
+      "item": "meknuc:uranium_235_plutonium_239_carbide_fuel_pellet"
+    }
+  ],
+  "output": {
+    "id": "meknuc:unsintered_uranium_235_plutonium_239_carbide_fuel_rod"
+  }
+}
