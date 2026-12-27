@@ -1,13 +1,13 @@
 {
   "type": "meknuc:fuel_rod_assembly",
   "empty_fuel": {
-    "count": 1,
     "item": "meknuc:plutonium_239_fuel_pellet"
   },
-  "material": {
-    "count": 1,
-    "item": "meknuc:uranium_235_fuel_pellet"
-  },
+  "materials": [
+    {
+      "item": "meknuc:uranium_235_fuel_pellet"
+    }
+  ],
   "output": {
     "count": 2,
     "id": "meknuc:uranium_235_plutonium_239_fuel_pellet"

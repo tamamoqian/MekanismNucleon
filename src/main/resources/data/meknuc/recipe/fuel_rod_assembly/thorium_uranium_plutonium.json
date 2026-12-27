@@ -1,15 +1,14 @@
 {
   "type": "meknuc:fuel_rod_assembly",
   "empty_fuel": {
-    "count": 1,
     "item": "meknuc:empty_fuel_unit"
   },
-  "material": {
-    "count": 1,
-    "item": "meknuc:thorium_oxide_particle_fuel"
-  },
+  "materials": [
+    {
+      "item": "meknuc:thorium_oxide_particle_fuel"
+    }
+  ],
   "output": {
-    "id": "meknuc:thorium_uranium_plutonium_fuel_rod",
-    "count": 1
+    "id": "meknuc:thorium_uranium_plutonium_fuel_rod"
   }
 }

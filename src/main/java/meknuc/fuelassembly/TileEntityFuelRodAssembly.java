@@ -1,5 +1,6 @@
 package meknuc.fuelassembly;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import mekanism.api.Action;
@@ -213,11 +214,9 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
                 if (emptyNeed > 0L) {
                     emptyFuelSlot.shrinkStack((int) emptyNeed, Action.EXECUTE);
                 }
-                consumeIngredients(java.util.List.of(currentRecipe.material()));
+                consumeIngredients(currentRecipe.materials());
             } else {
-                // empty_fuel 不是空燃料单元时，它和 material 都是材料输入，
-                // 从槽位 1–3 读取/消耗；槽位 0 保持严格只接受空燃料单元。
-                consumeIngredients(java.util.List.of(currentRecipe.emptyFuel(), currentRecipe.material()));
+                consumeIngredients(ingredientsWithEmptyFuel(currentRecipe));
             }
             outputSlot.insertItem(currentRecipe.output(), Action.EXECUTE, AutomationType.INTERNAL);
             setProgress(0);
@@ -264,9 +263,16 @@ public class TileEntityFuelRodAssembly extends TileEntityMekanism implements ISi
             if (emptyNeed <= 0L || emptyStack.getCount() < emptyNeed) {
                 return false;
             }
-            return canConsumeIngredients(java.util.List.of(recipe.material()));
+            return canConsumeIngredients(recipe.materials());
         }
-        return canConsumeIngredients(java.util.List.of(recipe.emptyFuel(), recipe.material()));
+        return canConsumeIngredients(ingredientsWithEmptyFuel(recipe));
+    }
+
+    private static List<ItemStackIngredient> ingredientsWithEmptyFuel(MeknucFuelRodAssemblyRecipe recipe) {
+        List<ItemStackIngredient> ingredients = new ArrayList<>(recipe.materials().size() + 1);
+        ingredients.add(recipe.emptyFuel());
+        ingredients.addAll(recipe.materials());
+        return ingredients;
     }
 
     private long requiredAmount(ItemStackIngredient ingredient) {

@@ -1,15 +1,14 @@
 {
   "type": "meknuc:fuel_rod_assembly",
   "empty_fuel": {
-    "count": 1,
     "item": "meknuc:empty_fuel_unit"
   },
-  "material": {
-    "count": 1,
-    "item": "meknuc:uranium_235_particle_fuel"
-  },
+  "materials": [
+    {
+      "item": "meknuc:uranium_235_particle_fuel"
+    }
+  ],
   "output": {
-    "id": "meknuc:uranium_235_mox_fuel_rod",
-    "count": 1
+    "id": "meknuc:uranium_235_mox_fuel_rod"
   }
 }
