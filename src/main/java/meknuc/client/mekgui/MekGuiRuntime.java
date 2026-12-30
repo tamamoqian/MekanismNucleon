@@ -408,6 +408,11 @@ public final class MekGuiRuntime {
             pool = selectSlotPool(m, inputs);
         } else if (prefix.equals("output")) {
             pool = selectSlotPool(m, outputs);
+        } else if (prefix.equals("energy")) {
+            // 能量物品槽不是普通 INPUT/OUTPUT 槽，单独按 energy:N 绑定。
+            // 这使布局可以显示 Mekanism 标准的带闪电图标充能槽。
+            List<Slot> energySlots = acsSlotsForEnergy(others);
+            pool = energySlots;
         } else if (prefix.startsWith("buffer")) {
             // 兼容编辑器旧默认绑定：容器填装/倒空槽属于输入/输出槽，而不是内部缓存槽
             if (m.type != null && m.type.startsWith("container_")) {
@@ -444,6 +449,16 @@ public final class MekGuiRuntime {
             }
         }
         return null;
+    }
+
+    private static List<Slot> acsSlotsForEnergy(List<Slot> others) {
+        List<Slot> energySlots = new ArrayList<>();
+        for (Slot slot : others) {
+            if (slot instanceof InventoryContainerSlot ics && ics.getSlotType() == ContainerSlotType.POWER) {
+                energySlots.add(slot);
+            }
+        }
+        return energySlots;
     }
 
     private static boolean isTab(GuiElement element) {
@@ -918,7 +933,11 @@ public final class MekGuiRuntime {
         private void drawSlotModule(GuiGraphics g, Module m) {
             ResourceLocation tex = parseRl(m.texture);
             blit(g, tex, m.x, m.y, m.w, m.h);
-            if (m.type.startsWith("container_")) {
+            if (m.binding != null && m.binding.startsWith("energy")) {
+                // 能量物品槽使用 Mekanism 标准闪电覆盖图标。
+                blit(g, ResourceLocation.fromNamespaceAndPath("mekanism", "gui/slot/overlay_power.png"),
+                      m.x, m.y, m.w, m.h);
+            } else if (m.type.startsWith("container_")) {
                 boolean drain = m.type.endsWith("_drain")
                       || (m.binding != null && m.binding.startsWith("output"));
                 blit(g, drain ? OVERLAY_PLUS : OVERLAY_MINUS, m.x, m.y, m.w, m.h);

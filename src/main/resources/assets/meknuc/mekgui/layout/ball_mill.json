@@ -21,7 +21,7 @@
     {
       "type": "energy",
       "label": "能量条",
-      "x": 8,
+      "x": 164,
       "y": 14,
       "w": 4,
       "h": 52,
@@ -40,6 +40,16 @@
       "texture": "mekanism:gui/progress/large_right.png",
       "progressType": "LARGE_RIGHT",
       "autoProgress": true
+    },
+    {
+      "type": "item_slot",
+      "label": "能量物品槽",
+      "x": 63,
+      "y": 52,
+      "w": 18,
+      "h": 18,
+      "binding": "energy:0",
+      "texture": "mekanism:gui/slot/normal.png"
     },
     {
       "type": "item_input",

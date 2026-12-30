@@ -9,7 +9,7 @@
     {
       "type": "buffer_chemical",
       "label": "内部缓存·化学品",
-      "x": 21,
+      "x": 14,
       "y": 11,
       "w": 16,
       "h": 58,
@@ -20,7 +20,7 @@
     {
       "type": "container_gas_fill",
       "label": "气体容器输入槽（填装）",
-      "x": 20,
+      "x": 13,
       "y": 75,
       "w": 18,
       "h": 18,
@@ -30,7 +30,7 @@
     {
       "type": "progress",
       "label": "进度条",
-      "x": 53,
+      "x": 46,
       "y": 40,
       "w": 42,
       "h": 7,
@@ -42,7 +42,7 @@
     {
       "type": "energy",
       "label": "能量条",
-      "x": 10,
+      "x": 164,
       "y": 12,
       "w": 5,
       "h": 55,
@@ -51,9 +51,19 @@
       "texture": "mekanism:gui/bar/vertical_power.png"
     },
     {
+      "type": "item_slot",
+      "label": "能量物品槽",
+      "x": 76,
+      "y": 75,
+      "w": 18,
+      "h": 18,
+      "binding": "energy:0",
+      "texture": "mekanism:gui/slot/normal.png"
+    },
+    {
       "type": "buffer_chemical",
       "label": "内部缓存·化学品",
-      "x": 107,
+      "x": 100,
       "y": 10,
       "w": 16,
       "h": 58,
@@ -64,7 +74,7 @@
     {
       "type": "container_gas_fill",
       "label": "气体容器输入槽（填装）",
-      "x": 106,
+      "x": 99,
       "y": 75,
       "w": 18,
       "h": 18,
@@ -74,7 +84,7 @@
     {
       "type": "container_gas_fill",
       "label": "气体容器输入槽（填装）",
-      "x": 128,
+      "x": 121,
       "y": 75,
       "w": 18,
       "h": 18,
@@ -84,7 +94,7 @@
     {
       "type": "container_gas_fill",
       "label": "气体容器输入槽（填装）",
-      "x": 151,
+      "x": 144,
       "y": 75,
       "w": 18,
       "h": 18,
@@ -94,7 +104,7 @@
     {
       "type": "buffer_chemical",
       "label": "内部缓存·化学品",
-      "x": 129,
+      "x": 122,
       "y": 10,
       "w": 16,
       "h": 58,
@@ -105,7 +115,7 @@
     {
       "type": "buffer_chemical",
       "label": "内部缓存·化学品",
-      "x": 152,
+      "x": 145,
       "y": 10,
       "w": 16,
       "h": 58,
@@ -116,7 +126,7 @@
     {
       "type": "text",
       "label": "文本框",
-      "x": 47,
+      "x": 40,
       "y": 4,
       "w": 57,
       "h": 10,

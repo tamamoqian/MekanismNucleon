@@ -6,11 +6,9 @@ import mekanism.client.gui.element.gauge.GaugeType;
 import mekanism.client.gui.element.gauge.GuiChemicalGauge;
 import mekanism.client.gui.element.gauge.GuiGauge;
 import mekanism.client.gui.element.progress.ProgressType;
-import mekanism.client.gui.element.slot.SlotType;
 import mekanism.client.recipe_viewer.jei.HolderRecipeCategory;
 import mekanism.client.recipe_viewer.jei.MekanismJEI;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
-import mekanism.common.inventory.container.slot.SlotOverlay;
 import mekanism.common.tile.component.config.DataType;
 import meknuc.centrifuge.MeknucHighSpeedGasCentrifugeRecipe;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -37,8 +35,6 @@ public class MeknucHighSpeedGasCentrifugeJEICategory
     public MeknucHighSpeedGasCentrifugeJEICategory(IGuiHelper helper,
           IRecipeViewerRecipeType<MeknucHighSpeedGasCentrifugeRecipe> recipeType) {
         super(helper, recipeType);
-        this.addSlot(SlotType.INPUT, 5, 56).with(SlotOverlay.MINUS);
-        this.addSlot(SlotType.OUTPUT, 155, 56).with(SlotOverlay.PLUS);
         this.input = (GuiGauge<?>) this.addElement(
               GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.INPUT), this, 21, 13));
         this.outputs[0] = (GuiGauge<?>) this.addElement(
