@@ -38,6 +38,9 @@ public final class MeknucFbrTestStructure {
         if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
+        if (!meknuc.Config.DEBUG_TEST_STRUCTURES.get()) {
+            return;
+        }
         Player player = event.getEntity();
         if (!player.isCreative() || !player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
             return;
@@ -54,6 +57,7 @@ public final class MeknucFbrTestStructure {
             return;
         }
         build(level, min);
+        meknuc.Meknuc.LOGGER.info("Built FBR test structure at {}", min);
         player.displayClientMessage(Component.translatable("message.meknuc.fbr.test.built", SIZE, HEIGHT)
               .withStyle(ChatFormatting.GREEN), false);
         event.setCanceled(true);

@@ -14,7 +14,7 @@ public final class MeknucFuelRodAssemblyBlocks {
 
     public static final BlockRegistryObject<BlockTile<TileEntityFuelRodAssembly, Machine<TileEntityFuelRodAssembly>>,
           ItemBlockTooltip<BlockTile<TileEntityFuelRodAssembly, Machine<TileEntityFuelRodAssembly>>>> FUEL_ROD_ASSEMBLY_MACHINE =
-          BLOCKS.register("fuel_rod_assembly_machine_block",
+          BLOCKS.register("fuel_rod_assembly_machine",
                 () -> new BlockTile<>(MeknucFuelRodAssemblyBlockTypes.FUEL_ROD_ASSEMBLY_MACHINE,
                       properties -> properties.mapColor(MapColor.METAL)),
                 (block, properties) -> new ItemBlockTooltip<>(block, properties));

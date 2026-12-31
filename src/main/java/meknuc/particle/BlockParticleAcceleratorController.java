@@ -87,6 +87,9 @@ public class BlockParticleAcceleratorController extends BlockBasicMultiblock<Til
      * 创造模式潜行右键：直接生成整台机器（并清掉包围盒内的其它方块）。
      */
     private static boolean tryBuildTestStructure(Level level, BlockPos pos, Player player) {
+        if (!meknuc.Config.DEBUG_TEST_STRUCTURES.get()) {
+            return false;
+        }
         if (!player.isCreative() || !player.isShiftKeyDown()) {
             return false;
         }
@@ -96,6 +99,7 @@ public class BlockParticleAcceleratorController extends BlockBasicMultiblock<Til
         }
         if (!level.isClientSide) {
             controller.buildTestStructure(player);
+            meknuc.Meknuc.LOGGER.info("Built particle accelerator test structure at {}", pos);
         }
         return true;
     }

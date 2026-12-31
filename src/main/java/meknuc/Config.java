@@ -17,6 +17,11 @@ public class Config {
           .comment("Unstable Explosion Chance: chance per second for the RTG to explode when storage is full and there is no fuel (0-1). Default: 0.1")
           .defineInRange("unstableExplosionChance", 0.1D, 0.0D, 1.0D);
 
+    public static final ModConfigSpec.BooleanValue DEBUG_TEST_STRUCTURES = BUILDER
+          .translation("config.meknuc.debug_test_structures")
+          .comment("Debug Test Structures: if enabled, creative-mode sneak-right-click on the FBR casing or the particle accelerator controller builds a complete test structure. Default: false")
+          .define("debugTestStructures", false);
+
     // ---------------------------------------------------------------- 背包辐射
 
     /** 是否启用“放射性物品放在玩家物品栏里就会产生辐射”这一机制。 */

@@ -3,7 +3,11 @@ package meknuc.client;
 import mekanism.client.ClientRegistrationUtil;
 import meknuc.Meknuc;
 import meknuc.ballmill.MeknucBallMillContainerTypes;
+import meknuc.client.gui.MeknucGuiRTG;
 import meknuc.client.gui.MeknucNewMachineGui;
+import meknuc.items.MeknucItemFuelRodBase;
+import meknuc.items.MeknucItems;
+import meknuc.menu.MeknucMenuTypes;
 import meknuc.newmachine.MeknucNewMachineContainerTypes;
 import meknuc.client.gui.MeknucBallMillGui;
 import meknuc.fuelassembly.MeknucFuelRodAssemblyContainerTypes;
@@ -21,21 +25,34 @@ import meknuc.client.gui.MeknucPwrStatsGui;
 import meknuc.client.gui.MeknucSpentFuelPoolGui;
 import meknuc.client.gui.MeknucWasteStorageGui;
 import meknuc.particle.MeknucParticleAcceleratorContainerTypes;
+import meknuc.proxy.IClientRegister;
 import meknuc.reactor.MeknucBwrContainerTypes;
 import meknuc.reactor.MeknucFbrContainerTypes;
 import meknuc.reactor.MeknucPwrContainerTypes;
 import meknuc.reactor.spentpool.MeknucSpentFuelPoolContainerTypes;
 import meknuc.wastestorage.MeknucWasteStorageContainerTypes;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = Meknuc.MOD_ID, value = Dist.CLIENT)
 public class MeknucClientRegistration {
 
     @SubscribeEvent
+    public static void clientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(IClientRegister::registerAllClients);
+        event.enqueueWork(() -> ItemProperties.register(MeknucItems.FUEL_ROD.get(),
+              ResourceLocation.fromNamespaceAndPath(Meknuc.MOD_ID, "rod_variant"),
+              (stack, level, entity, seed) -> MeknucItemFuelRodBase.variantValue(stack)));
+    }
+
+    @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
+        event.register(MeknucMenuTypes.RTG.get(), MeknucGuiRTG::new);
         ClientRegistrationUtil.registerScreen(event, MeknucPwrContainerTypes.PRESSURIZED_WATER_REACTOR,
               MeknucPwrGui::new);
         ClientRegistrationUtil.registerScreen(event, MeknucFbrContainerTypes.FAST_BREEDER_REACTOR,

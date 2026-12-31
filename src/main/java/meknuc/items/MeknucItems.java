@@ -41,7 +41,6 @@ import meknuc.items.MeknucItemEnrichedLead;
 import meknuc.items.MeknucItemEnrichedUranium;
 import meknuc.items.MeknucItemEnrichedUranium238;
 import meknuc.items.MeknucItemEnrichedZirconium;
-import meknuc.items.MeknucItemFuelRodAssemblyMachine;
 import meknuc.items.MeknucItemFuelRodBakingMachine;
 import meknuc.items.MeknucItemFuelRodBase;
 import meknuc.items.MeknucItemGraphiteIngot;
@@ -212,8 +211,6 @@ public class MeknucItems {
             () -> new MeknucItemEnrichedUranium(new Item.Properties()));
     public static final DeferredItem<MeknucItemEnrichedUranium238> ENRICHED_URANIUM_238 = register("enriched_uranium_238",
             () -> new MeknucItemEnrichedUranium238(new Item.Properties()));
-    public static final DeferredItem<MeknucItemFuelRodAssemblyMachine> FUEL_ROD_ASSEMBLY_MACHINE = register("fuel_rod_assembly_machine",
-            () -> new MeknucItemFuelRodAssemblyMachine(new Item.Properties()));
     public static final DeferredItem<MeknucItemFuelRodBakingMachine> FUEL_ROD_BAKING_MACHINE = register("fuel_rod_baking_machine",
             () -> new MeknucItemFuelRodBakingMachine(new Item.Properties()));
     public static final DeferredItem<MeknucItemGraphiteIngot> GRAPHITE_INGOT = register("graphite_ingot",

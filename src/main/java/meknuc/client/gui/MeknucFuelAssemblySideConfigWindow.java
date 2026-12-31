@@ -29,23 +29,24 @@ import net.minecraft.network.chat.Component;
 public class MeknucFuelAssemblySideConfigWindow extends GuiSideConfiguration<TileEntityFuelRodAssembly> {
 
     private final TileEntityFuelRodAssembly fuelTile;
+    private TransmissionType trackedType;
 
     public MeknucFuelAssemblySideConfigWindow(IGuiWrapper gui, int x, int y, TileEntityFuelRodAssembly tile,
           SelectedWindowData windowData) {
         super(gui, x, y, tile, windowData);
         this.fuelTile = tile;
+        this.trackedType = tile.getConfig().getTransmissions().getFirst();
         relabelSideButtons();
     }
 
+    @Override
+    public void setCurrentType(TransmissionType type) {
+        super.setCurrentType(type);
+        this.trackedType = type;
+    }
+
     private TransmissionType currentType() {
-        try {
-            Field f = GuiSideConfiguration.class.getDeclaredField("currentType");
-            f.setAccessible(true);
-            TransmissionType type = (TransmissionType) f.get(this);
-            return type == null ? TransmissionType.ITEM : type;
-        } catch (Throwable ignored) {
-            return TransmissionType.ITEM;
-        }
+        return trackedType == null ? TransmissionType.ITEM : trackedType;
     }
 
     private DataType dataTypeFor(RelativeSide side) {
@@ -80,8 +81,9 @@ public class MeknucFuelAssemblySideConfigWindow extends GuiSideConfiguration<Til
                 }
                 map.put(side, replacement);
             }
-        } catch (Throwable ignored) {
-            // 失败时保留原生 SideDataButton，不影响功能
+        } catch (Throwable t) {
+            // 上游未提供 sideConfigButtons 的公开访问器，失败时保留原生 SideDataButton，不影响功能
+            meknuc.Meknuc.LOGGER.warn("Meknuc: failed to relabel fuel assembly side config buttons", t);
         }
     }
 
