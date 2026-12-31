@@ -12,7 +12,9 @@ public final class MeknucHighSpeedGasCentrifugeContainerTypes {
 
     public static final ContainerTypeRegistryObject<MekanismTileContainer<TileEntityHighSpeedGasCentrifuge>>
           HIGH_SPEED_GAS_CENTRIFUGE =
-          CONTAINER_TYPES.register("high_speed_gas_centrifuge", TileEntityHighSpeedGasCentrifuge.class);
+          CONTAINER_TYPES.custom("high_speed_gas_centrifuge", TileEntityHighSpeedGasCentrifuge.class)
+                .offset(0, 28)
+                .build();
 
     private MeknucHighSpeedGasCentrifugeContainerTypes() {
     }

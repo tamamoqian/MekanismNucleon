@@ -2,9 +2,12 @@ package meknuc.client.jei;
 
 import java.util.List;
 import mekanism.api.recipes.ingredients.ItemStackIngredient;
+import mekanism.client.gui.element.GuiUpArrow;
+import mekanism.client.gui.element.bar.GuiVerticalPowerBar;
 import mekanism.client.gui.element.progress.ProgressType;
 import mekanism.client.gui.element.slot.GuiSlot;
 import mekanism.client.gui.element.slot.SlotType;
+import mekanism.client.recipe_viewer.RecipeViewerUtils;
 import mekanism.client.recipe_viewer.jei.HolderRecipeCategory;
 import mekanism.client.recipe_viewer.jei.MekanismJEI;
 import mekanism.client.recipe_viewer.type.IRecipeViewerRecipeType;
@@ -34,12 +37,13 @@ public class MeknucBallMillJEICategory extends HolderRecipeCategory<MeknucBallMi
 
     public MeknucBallMillJEICategory(IGuiHelper helper, IRecipeViewerRecipeType<MeknucBallMillRecipe> recipeType) {
         super(helper, recipeType);
-        // 与球磨机实际 GUI（assets/meknuc/mekgui/layout/ball_mill.json）保持一致：
-        // 1 个输入槽 input:0 → 2 个输出槽 output:0 / output:1，中间为 LARGE_RIGHT 进度箭头。
-        this.inputSlot = this.addSlot(SlotType.INPUT, 39, 38).with(SlotOverlay.MINUS);
-        this.outputSlot1 = this.addSlot(SlotType.OUTPUT, 120, 39).with(SlotOverlay.PLUS);
-        this.outputSlot2 = this.addSlot(SlotType.OUTPUT, 144, 39).with(SlotOverlay.PLUS);
-        this.addConstantProgress(ProgressType.LARGE_RIGHT, 64, 42);
+        this.addElement(new GuiUpArrow(this, 68, 38));
+        this.inputSlot = this.addSlot(SlotType.INPUT, 64, 17).with(SlotOverlay.MINUS);
+        this.outputSlot1 = this.addSlot(SlotType.OUTPUT, 116, 35).with(SlotOverlay.PLUS);
+        this.outputSlot2 = this.addSlot(SlotType.OUTPUT, 136, 35).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.POWER, 64, 53).with(SlotOverlay.POWER);
+        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 164, 16));
+        this.addSimpleProgress(ProgressType.BAR, 86, 38);
     }
 
     @Override

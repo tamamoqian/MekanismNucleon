@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import meknuc.MeknucClient;
-import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -64,13 +63,11 @@ import org.jetbrains.annotations.Nullable;
  */
 public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism implements ISideConfiguration {
 
-    public static final long DEFAULT_ENERGY_CAPACITY = 1_000_000L;
-    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”写入 jar 后覆盖。 */
-    public static long ENERGY_CAPACITY = MeknucMachineSettings.energyCapacity("high_speed_gas_centrifuge", DEFAULT_ENERGY_CAPACITY);
+    public static final long ENERGY_CAPACITY = 500_000L;
     public static final long BASE_ENERGY_USAGE = 2_000L;
     public static final int BASE_PROCESSING_TICKS = 100;
-    public static final long INPUT_CAPACITY = 64_000L;
-    public static final long OUTPUT_CAPACITY = 64_000L;
+    public static final long INPUT_CAPACITY = 100_000L;
+    public static final long OUTPUT_CAPACITY = 10_000L;
 
     public static final int STATUS_IDLE = 0;
     public static final int STATUS_RUNNING = 1;
@@ -155,14 +152,10 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
     @NotNull
     @Override
     public IChemicalTankHolder getInitialChemicalTanks(IContentsListener listener) {
-        long inputCapacity = MeknucMachineSettings.bufferCapacity(
-              "high_speed_gas_centrifuge", "chemical", "input:0", INPUT_CAPACITY);
-        long outputCapacity1 = MeknucMachineSettings.bufferCapacity(
-              "high_speed_gas_centrifuge", "chemical", "output:0", OUTPUT_CAPACITY);
-        long outputCapacity2 = MeknucMachineSettings.bufferCapacity(
-              "high_speed_gas_centrifuge", "chemical", "output:1", OUTPUT_CAPACITY);
-        long outputCapacity3 = MeknucMachineSettings.bufferCapacity(
-              "high_speed_gas_centrifuge", "chemical", "output:2", OUTPUT_CAPACITY);
+        long inputCapacity = INPUT_CAPACITY;
+        long outputCapacity1 = OUTPUT_CAPACITY;
+        long outputCapacity2 = OUTPUT_CAPACITY;
+        long outputCapacity3 = OUTPUT_CAPACITY;
         inputTank = BasicChemicalTank.createModern(inputCapacity,
               (stack, automationType) -> automationType != AutomationType.EXTERNAL,
               (stack, automationType) -> true,
@@ -191,11 +184,11 @@ public class TileEntityHighSpeedGasCentrifuge extends TileEntityMekanism impleme
     @NotNull
     @Override
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
-        inputSlot = ChemicalInventorySlot.fill(inputTank, listener, 5, 56);
-        outputSlot1 = ChemicalInventorySlot.drain(outputTank1, listener, 76, 56);
-        outputSlot2 = ChemicalInventorySlot.drain(outputTank2, listener, 98, 56);
-        outputSlot3 = ChemicalInventorySlot.drain(outputTank3, listener, 120, 56);
-        energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 155, 14);
+        inputSlot = ChemicalInventorySlot.fill(inputTank, listener, 15, 82);
+        outputSlot1 = ChemicalInventorySlot.drain(outputTank1, listener, 113, 82);
+        outputSlot2 = ChemicalInventorySlot.drain(outputTank2, listener, 135, 82);
+        outputSlot3 = ChemicalInventorySlot.drain(outputTank3, listener, 157, 82);
+        energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 62, 82);
 
         inputSlot.setSlotType(ContainerSlotType.INPUT);
         inputSlot.setSlotOverlay(SlotOverlay.MINUS);

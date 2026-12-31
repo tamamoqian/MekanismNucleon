@@ -3,7 +3,6 @@ package meknuc.ballmill;
 import java.util.EnumSet;
 import java.util.List;
 import meknuc.Meknuc;
-import meknuc.MeknucMachineSettings;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.IContentsListener;
@@ -47,9 +46,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class TileEntityBallMill extends TileEntityMekanism implements ISideConfiguration {
 
-    public static final long DEFAULT_ENERGY_CAPACITY = 1_000_000L;
-    /** 内部能量缓存量；可由编辑器“修改逻辑 → 能量缓存量”或布局 energy 模块的 capacity 覆盖。 */
-    public static long ENERGY_CAPACITY = MeknucMachineSettings.energyCapacity("ball_mill", DEFAULT_ENERGY_CAPACITY);
+    public static final long ENERGY_CAPACITY = 1_000_000L;
     public static final long BASE_ENERGY_USAGE = 1_000L;
     public static final int BASE_PROCESSING_TICKS = 200;
     public static final int INPUT_SLOT_COUNT = 1;
@@ -114,9 +111,9 @@ public class TileEntityBallMill extends TileEntityMekanism implements ISideConfi
     protected IInventorySlotHolder getInitialInventory(IContentsListener listener) {
         InventorySlotHelper builder = InventorySlotHelper.forSideWithConfig(this);
         // 槽位坐标与 ball_mill.json 的模块坐标（x+1/y+1）一致；运行时也会按布局重新定位。
-        builder.addSlot(inputSlot = InputInventorySlot.at(listener, 40, 39));
-        builder.addSlot(outputSlot1 = OutputInventorySlot.at(listener, 121, 40));
-        builder.addSlot(outputSlot2 = OutputInventorySlot.at(listener, 145, 40));
+        builder.addSlot(inputSlot = InputInventorySlot.at(listener, 64, 17));
+        builder.addSlot(outputSlot1 = OutputInventorySlot.at(listener, 116, 35));
+        builder.addSlot(outputSlot2 = OutputInventorySlot.at(listener, 136, 35));
         builder.addSlot(energySlot = EnergyInventorySlot.fillOrConvert(energyContainer, this::getLevel, listener, 64, 53));
 
         inputSlot.setSlotType(ContainerSlotType.INPUT);
