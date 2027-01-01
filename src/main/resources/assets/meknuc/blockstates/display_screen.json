@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "meknuc:block/display_screen"
+    },
+    "facing=east": {
+      "model": "meknuc:block/display_screen",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "meknuc:block/display_screen",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "meknuc:block/display_screen",
+      "y": 270
+    }
+  }
+}

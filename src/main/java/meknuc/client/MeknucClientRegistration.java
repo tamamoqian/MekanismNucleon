@@ -24,6 +24,8 @@ import meknuc.client.gui.MeknucPwrLogicAdapterGui;
 import meknuc.client.gui.MeknucPwrStatsGui;
 import meknuc.client.gui.MeknucSpentFuelPoolGui;
 import meknuc.client.gui.MeknucWasteStorageGui;
+import meknuc.client.render.MeknucDisplayRenderer;
+import meknuc.display.MeknucDisplayTileEntityTypes;
 import meknuc.particle.MeknucParticleAcceleratorContainerTypes;
 import meknuc.proxy.IClientRegister;
 import meknuc.reactor.MeknucBwrContainerTypes;
@@ -37,6 +39,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 @EventBusSubscriber(modid = Meknuc.MOD_ID, value = Dist.CLIENT)
@@ -48,6 +51,12 @@ public class MeknucClientRegistration {
         event.enqueueWork(() -> ItemProperties.register(MeknucItems.FUEL_ROD.get(),
               ResourceLocation.fromNamespaceAndPath(Meknuc.MOD_ID, "rod_variant"),
               (stack, level, entity, seed) -> MeknucItemFuelRodBase.variantValue(stack)));
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        ClientRegistrationUtil.bindTileEntityRenderer(event, MeknucDisplayRenderer::new,
+              MeknucDisplayTileEntityTypes.DISPLAY_SCREEN);
     }
 
     @SubscribeEvent

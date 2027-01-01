@@ -541,6 +541,8 @@
   "gui.meknuc.ball_mill.status.no_energy": "能量不足",
   "gui.meknuc.ball_mill.progress": "进度：%s%%",
   "jei.meknuc.ball_mill": "球磨机",
+  "block.meknuc.display_screen": "显示屏",
+  "description.meknuc.display_screen": "终端风格的屏幕，显示其正下方机器的状态。相邻放置可拼接成更大的显示面板。",
   "item.meknuc.test_fuel_rod_depleted": "枯竭的玉藻重工79式测试燃料棒",
   "item.meknuc.depleted_hot_test_fuel_rod": "枯竭的热玉藻重工79式测试燃料棒",
   "item.meknuc.uranium_235_mox_fuel_rod_depleted": "枯竭的铀-235复合氧化燃料棒",

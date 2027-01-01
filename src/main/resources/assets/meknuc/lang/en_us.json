@@ -541,6 +541,8 @@
   "gui.meknuc.ball_mill.status.no_energy": "Not enough energy",
   "gui.meknuc.ball_mill.progress": "Progress: %s%%",
   "jei.meknuc.ball_mill": "Ball Mill",
+  "block.meknuc.display_screen": "Display Screen",
+  "description.meknuc.display_screen": "Terminal style screen that reports the state of the machine directly below it. Place screens side by side to extend the panel.",
   "item.meknuc.test_fuel_rod_depleted": "Depleted Test Fuel Rod",
   "item.meknuc.depleted_hot_test_fuel_rod": "Hot Depleted Tamamo Heavy Industries Type-79 Test Fuel Rod",
   "item.meknuc.uranium_235_mox_fuel_rod_depleted": "Depleted Uranium-235 Mixed Oxide Fuel Rod",

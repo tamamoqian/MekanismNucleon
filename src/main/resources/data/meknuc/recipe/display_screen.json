@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "GCG",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "meknuc:high_strength_alloy_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "meknuc:radiation_control_circuit"
+    }
+  },
+  "result": {
+    "id": "meknuc:display_screen",
+    "count": 1
+  }
+}
