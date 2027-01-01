@@ -46,21 +46,21 @@ public class MeknucHighSpeedGasCentrifugeJEICategory
           IRecipeViewerRecipeType<MeknucHighSpeedGasCentrifugeRecipe> recipeType) {
         super(helper, recipeType);
         this.input = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.INPUT), this, 14, 17));
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.INPUT), this, 6, 2));
         this.outputs[0] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_1), this, 112, 16));
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_1), this, 100, 2));
         this.outputs[1] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_2), this, 134, 16));
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_2), this, 122, 2));
         this.outputs[2] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT), this, 156, 16));
-        this.addSimpleProgress(ProgressType.LARGE_RIGHT, 46, 46);
-        this.addSlot(SlotType.INPUT, 15, 82).with(SlotOverlay.MINUS);
-        this.addSlot(SlotType.OUTPUT, 113, 82).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.OUTPUT, 135, 82).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.OUTPUT, 157, 82).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.POWER, 62, 82).with(SlotOverlay.POWER);
-        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 180, 18, 55));
-        this.addElement(new GuiInnerScreen(this, 46, 24, 48, 20) {
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT), this, 144, 2));
+        this.addSimpleProgress(ProgressType.LARGE_RIGHT, 26, 22);
+        this.addSlot(SlotType.INPUT, 7, 60).with(SlotOverlay.MINUS);
+        this.addSlot(SlotType.OUTPUT, 101, 60).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.OUTPUT, 123, 60).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.OUTPUT, 145, 60).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.POWER, 52, 60).with(SlotOverlay.POWER);
+        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 166, 4, 52));
+        this.addElement(new GuiInnerScreen(this, 26, 2, 44, 16) {
             @Override
             public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
                 super.renderForeground(guiGraphics, mouseX, mouseY);

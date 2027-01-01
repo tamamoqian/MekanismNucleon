@@ -24,7 +24,7 @@ public final class MeknucRecipeViewerTypes {
                 MeknucHighSpeedGasCentrifugeLang.JEI_TITLE.translate(),
                 new ItemStack(MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE.asItem()),
                 List.of(MeknucHighSpeedGasCentrifugeBlocks.HIGH_SPEED_GAS_CENTRIFUGE.asItem()),
-                200, 104);
+                176, 80);
 
     public static final IRecipeViewerRecipeType<MeknucBallMillRecipe> BALL_MILL =
           new SimpleViewerType<>(
