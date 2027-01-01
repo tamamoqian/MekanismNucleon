@@ -302,7 +302,7 @@
   "container.meknuc.high_speed_gas_centrifuge": "High-Speed Gas Centrifuge",
   "container.meknuc.ball_mill": "Ball Mill",
   "container.meknuc.fuel_rod_assembly_machine": "Fuel Rod Assembly Machine",
-  "container.meknuc.new_machine": "Spent Fuel Disposal Chamber",
+  "container.meknuc.spent_fuel_disposal_chamber": "Spent Fuel Disposal Chamber",
   "gui.meknuc.fuel_rods": "Fuel Rods: %1$s",
   "block.meknuc.high_temperature_graphite_gas_cooled_reactor_casing": "High Temperature Graphite Gas Cooled Reactor Casing",
   "block.meknuc.high_temperature_graphite_gas_cooled_reactor_fuel_particle_control_assembly": "High Temperature Graphite Gas Cooled Reactor Fuel Particle Control Assembly",
@@ -560,7 +560,7 @@
   "chemical.meknuc.thorium_232": "Thorium-232",
   "chemical.meknuc.uranium_233": "Uranium-233",
   "chemical.meknuc.neptunium_237": "Neptunium-237",
-  "block.meknuc.new_machine": "Spent Fuel Disposal Chamber",
-  "description.meknuc.new_machine": "Spent Fuel Disposal Chamber (bare machine using the chemical dissolution chamber model).",
-  "gui.meknuc.new_machine.title": "Spent Fuel Disposal Chamber"
+  "block.meknuc.spent_fuel_disposal_chamber": "Spent Fuel Disposal Chamber",
+  "description.meknuc.spent_fuel_disposal_chamber": "Spent Fuel Disposal Chamber (bare machine using the chemical dissolution chamber model).",
+  "gui.meknuc.spent_fuel_disposal_chamber.title": "Spent Fuel Disposal Chamber"
 }

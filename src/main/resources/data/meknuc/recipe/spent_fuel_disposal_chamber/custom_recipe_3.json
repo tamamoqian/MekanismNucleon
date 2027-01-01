@@ -1,11 +1,11 @@
 {
-  "type": "meknuc:new_machine",
+  "type": "meknuc:spent_fuel_disposal_chamber",
   "duration": 500,
   "energy": 1000,
   "item_inputs": [
     {
       "count": 1,
-      "item": "meknuc:uranium_235_plutonium_239_carbide_fuel_rod_depleted"
+      "item": "meknuc:uranium_235_thorium_fuel_rod_depleted"
     }
   ],
   "chemical_inputs": [
@@ -22,8 +22,8 @@
   ],
   "chemical_outputs": [
     {
-      "amount": 1250,
-      "id": "meknuc:depleted_uranium_235_plutonium_239_fuel_waste_liquid"
+      "amount": 1000,
+      "id": "meknuc:depleted_uranium_235_thorium_fuel_waste_liquid"
     }
   ]
 }

@@ -302,7 +302,7 @@
   "container.meknuc.high_speed_gas_centrifuge": "高速气体离心机",
   "container.meknuc.ball_mill": "球磨机",
   "container.meknuc.fuel_rod_assembly_machine": "燃料棒组装机",
-  "container.meknuc.new_machine": "乏燃料处置室",
+  "container.meknuc.spent_fuel_disposal_chamber": "乏燃料处置室",
   "gui.meknuc.fuel_rods": "燃料棒：%1$s",
   "block.meknuc.high_temperature_graphite_gas_cooled_reactor_casing": "高温石墨气冷堆外壳",
   "block.meknuc.high_temperature_graphite_gas_cooled_reactor_fuel_particle_control_assembly": "高温石墨气冷堆颗粒燃料控制组件",
@@ -560,7 +560,7 @@
   "chemical.meknuc.thorium_232": "钍-232",
   "chemical.meknuc.uranium_233": "铀-233",
   "chemical.meknuc.neptunium_237": "镎-237",
-  "block.meknuc.new_machine": "乏燃料处置室",
-  "description.meknuc.new_machine": "乏燃料处置室（空白新机器，模型使用化学溶解室，其余内容由编辑器/后续代码添加）。",
-  "gui.meknuc.new_machine.title": "乏燃料处置室"
+  "block.meknuc.spent_fuel_disposal_chamber": "乏燃料处置室",
+  "description.meknuc.spent_fuel_disposal_chamber": "乏燃料处置室（空白新机器，模型使用化学溶解室，其余内容由编辑器/后续代码添加）。",
+  "gui.meknuc.spent_fuel_disposal_chamber.title": "乏燃料处置室"
 }

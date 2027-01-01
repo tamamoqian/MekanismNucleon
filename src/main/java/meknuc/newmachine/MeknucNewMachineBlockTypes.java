@@ -11,7 +11,7 @@ public final class MeknucNewMachineBlockTypes {
                       MeknucNewMachineLang.DESCRIPTION)
                 .withGui(() -> MeknucNewMachineContainerTypes.NEW_MACHINE)
                 .withEnergyConfig(() -> TileEntityNewMachine.ENERGY_CAPACITY, () -> TileEntityNewMachine.BASE_ENERGY_USAGE)
-                .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.FLUID, TransmissionType.ENERGY)
+                .withSideConfig(TransmissionType.ITEM, TransmissionType.CHEMICAL, TransmissionType.ENERGY)
                 .withSupportedUpgrades(Upgrade.SPEED, Upgrade.ENERGY)
                 .build();
 

@@ -15,7 +15,7 @@ public final class MeknucNewMachineBlocks {
     public static final BlockRegistryObject<
           BlockTile<TileEntityNewMachine, Machine<TileEntityNewMachine>>,
           ItemBlockTooltip<BlockTile<TileEntityNewMachine, Machine<TileEntityNewMachine>>>
-    > NEW_MACHINE = BLOCKS.register("new_machine",
+    > NEW_MACHINE = BLOCKS.register("spent_fuel_disposal_chamber",
           () -> new BlockTile<>(MeknucNewMachineBlockTypes.NEW_MACHINE,
                 properties -> properties.mapColor(MapColor.METAL)),
           (block, properties) -> new ItemBlockTooltip<>(block, properties));

@@ -13,15 +13,15 @@ public final class MeknucNewMachineRecipes {
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, Meknuc.MOD_ID);
 
     public static final DeferredHolder<RecipeType<?>, RecipeType<MeknucNewMachineRecipe>> RECIPE_TYPE =
-          RECIPE_TYPES.register("new_machine", () -> new RecipeType<>() {
+          RECIPE_TYPES.register("spent_fuel_disposal_chamber", () -> new RecipeType<>() {
               @Override
               public String toString() {
-                  return Meknuc.MOD_ID + ":new_machine";
+                  return Meknuc.MOD_ID + ":spent_fuel_disposal_chamber";
               }
           });
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<MeknucNewMachineRecipe>> RECIPE_SERIALIZER =
-          RECIPE_SERIALIZERS.register("new_machine", () -> new MekanismRecipeSerializer<>(MeknucNewMachineRecipe.CODEC,
+          RECIPE_SERIALIZERS.register("spent_fuel_disposal_chamber", () -> new MekanismRecipeSerializer<>(MeknucNewMachineRecipe.CODEC,
                 MeknucNewMachineRecipe.STREAM_CODEC));
 
     private MeknucNewMachineRecipes() {

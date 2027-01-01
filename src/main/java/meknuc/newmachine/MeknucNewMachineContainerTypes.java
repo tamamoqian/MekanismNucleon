@@ -9,7 +9,7 @@ public final class MeknucNewMachineContainerTypes {
     public static final ContainerTypeDeferredRegister CONTAINER_TYPES =
           new ContainerTypeDeferredRegister(Meknuc.MOD_ID);
     public static final ContainerTypeRegistryObject<MekanismTileContainer<TileEntityNewMachine>> NEW_MACHINE =
-          CONTAINER_TYPES.custom("new_machine", TileEntityNewMachine.class).offset(0, 140).build();
+          CONTAINER_TYPES.custom("spent_fuel_disposal_chamber", TileEntityNewMachine.class).offset(0, 10).build();
 
     private MeknucNewMachineContainerTypes() {
     }
