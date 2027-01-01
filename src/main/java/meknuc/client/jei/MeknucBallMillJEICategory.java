@@ -37,13 +37,13 @@ public class MeknucBallMillJEICategory extends HolderRecipeCategory<MeknucBallMi
 
     public MeknucBallMillJEICategory(IGuiHelper helper, IRecipeViewerRecipeType<MeknucBallMillRecipe> recipeType) {
         super(helper, recipeType);
-        this.addElement(new GuiUpArrow(this, 68, 38));
-        this.inputSlot = this.addSlot(SlotType.INPUT, 64, 17).with(SlotOverlay.MINUS);
-        this.outputSlot1 = this.addSlot(SlotType.OUTPUT, 116, 35).with(SlotOverlay.PLUS);
-        this.outputSlot2 = this.addSlot(SlotType.OUTPUT, 136, 35).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.POWER, 64, 53).with(SlotOverlay.POWER);
-        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 164, 16));
-        this.addSimpleProgress(ProgressType.BAR, 86, 38);
+        this.addElement(new GuiUpArrow(this, 8, 24));
+        this.inputSlot = this.addSlot(SlotType.INPUT, 4, 3).with(SlotOverlay.MINUS);
+        this.outputSlot1 = this.addSlot(SlotType.OUTPUT, 56, 21).with(SlotOverlay.PLUS);
+        this.outputSlot2 = this.addSlot(SlotType.OUTPUT, 76, 21).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.POWER, 4, 39).with(SlotOverlay.POWER);
+        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 104, 2));
+        this.addSimpleProgress(ProgressType.BAR, 26, 24);
     }
 
     @Override

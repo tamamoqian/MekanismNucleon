@@ -48,19 +48,19 @@ public class MeknucHighSpeedGasCentrifugeJEICategory
         this.input = (GuiGauge<?>) this.addElement(
               GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.INPUT), this, 6, 2));
         this.outputs[0] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_1), this, 100, 2));
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_1), this, 62, 2));
         this.outputs[1] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_2), this, 122, 2));
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT_2), this, 84, 2));
         this.outputs[2] = (GuiGauge<?>) this.addElement(
-              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT), this, 144, 2));
-        this.addSimpleProgress(ProgressType.LARGE_RIGHT, 26, 22);
-        this.addSlot(SlotType.INPUT, 7, 60).with(SlotOverlay.MINUS);
-        this.addSlot(SlotType.OUTPUT, 101, 60).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.OUTPUT, 123, 60).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.OUTPUT, 145, 60).with(SlotOverlay.PLUS);
-        this.addSlot(SlotType.POWER, 52, 60).with(SlotOverlay.POWER);
-        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 166, 4, 52));
-        this.addElement(new GuiInnerScreen(this, 26, 2, 44, 16) {
+              GuiChemicalGauge.getDummy(GaugeType.STANDARD.with(DataType.OUTPUT), this, 106, 2));
+        this.addSimpleProgress(ProgressType.RIGHT, 26, 22);
+        this.addSlot(SlotType.INPUT, 7, 40).with(SlotOverlay.MINUS);
+        this.addSlot(SlotType.OUTPUT, 63, 40).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.OUTPUT, 85, 40).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.OUTPUT, 107, 40).with(SlotOverlay.PLUS);
+        this.addSlot(SlotType.POWER, 34, 40).with(SlotOverlay.POWER);
+        this.addElement(new GuiVerticalPowerBar(this, RecipeViewerUtils.FULL_BAR, 128, 2, 52));
+        this.addElement(new GuiInnerScreen(this, 26, 2, 36, 16) {
             @Override
             public void renderForeground(GuiGraphics guiGraphics, int mouseX, int mouseY) {
                 super.renderForeground(guiGraphics, mouseX, mouseY);

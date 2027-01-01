@@ -36,6 +36,7 @@ import mekanism.common.tile.component.config.ConfigInfo;
 import mekanism.common.tile.component.config.DataType;
 import mekanism.common.tile.component.config.slot.ChemicalSlotInfo;
 import mekanism.common.tile.component.config.slot.InventorySlotInfo;
+import mekanism.common.tile.interfaces.IBoundingBlock;
 import mekanism.common.util.MekanismUtils;
 import meknuc.MeknucClient;
 import meknuc.machine.MeknucProgressMachine;
@@ -46,7 +47,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class TileEntityHighSpeedGasCentrifuge extends MeknucProgressMachine<MeknucHighSpeedGasCentrifugeRecipe> {
+public class TileEntityHighSpeedGasCentrifuge extends MeknucProgressMachine<MeknucHighSpeedGasCentrifugeRecipe>
+      implements IBoundingBlock {
 
     public static final long ENERGY_CAPACITY = 500_000L;
     public static final long BASE_ENERGY_USAGE = 2_000L;
@@ -104,6 +106,12 @@ public class TileEntityHighSpeedGasCentrifuge extends MeknucProgressMachine<Mekn
               OutputHelper.getOutputHandler(outputTank1, RecipeError.NOT_ENOUGH_OUTPUT_SPACE),
               OutputHelper.getOutputHandler(outputTank2, RecipeError.NOT_ENOUGH_OUTPUT_SPACE),
               OutputHelper.getOutputHandler(outputTank3, RecipeError.NOT_ENOUGH_OUTPUT_SPACE));
+    }
+
+    @Override
+    public void onAdded() {
+        super.onAdded();
+        resyncMasterToBounding();
     }
 
     @Override
